@@ -1,0 +1,42 @@
+// ============================================================
+//  SHOP SETTINGS — edit these to make the store yours
+// ============================================================
+window.SHOP = {
+  name: "Sink's Depot",
+  tagline: "Custom 3D-printed vial storage. Standard boxes from $5, with custom colors, brands and logos.",
+  logo: "images/logo.png",
+  currency: "USD",
+  locale: "en-US",
+
+  // Where order and custom-request emails go.
+  email: "mikesinklear@gmail.com",
+
+  // Optional: a free Formspree form endpoint (https://formspree.io) so orders
+  // arrive in your inbox without opening the customer's mail app.
+  formEndpoint: "",
+
+  shipping: {
+    flatRate: 12.0,
+    freeOver: 100.0,
+  },
+
+  // No separate material upgrade yet. Add entries here if you start charging for them.
+  materials: [],
+
+  // Standard solid boxes. These colors are approximations of the flyer, so confirm them.
+  colors: [
+    { id: "red", label: "Red", hex: "#c8102e" },
+    { id: "pink", label: "Pink", hex: "#e0307a" },
+    { id: "purple", label: "Purple", hex: "#6a2cb8" },
+    { id: "blue", label: "Blue", hex: "#1f5fd6" },
+    { id: "teal", label: "Teal", hex: "#3ec6c6" },
+    { id: "green", label: "Green", hex: "#2fa84f" },
+    { id: "mint", label: "Mint", hex: "#9fd8b0" },
+    { id: "black", label: "Black", hex: "#1c1c1c" },
+  ],
+
+  social: {
+    tiktok: { label: "@sinksdepot", url: "https://www.tiktok.com/@sinksdepot" },
+    telegram: { label: "@Msink24", url: "https://t.me/Msink24" },
+  },
+};
