@@ -37,6 +37,6 @@ window.SHOP = {
 
   social: {
     tiktok: { label: "@sinksdepot", url: "https://www.tiktok.com/@sinksdepot" },
-    telegram: { label: "@Msink24", url: "https://t.me/Msink24" },
+    telegram: { label: "@sinksdepot", url: "https://t.me/sinksdepot" },
   },
 };
