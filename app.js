@@ -126,7 +126,7 @@
       </section>
       <section>
         <div class="section-head"><h2>Featured</h2><a href="#/shop">See all →</a></div>
-        <div class="grid">${featured.map(productCard).join("")}</div>
+        <div class="grid">${featured.map((p) => productCard(p)).join("")}</div>
       </section>`;
   };
 
@@ -154,7 +154,7 @@
           <option value="name" ${sort === "name" ? "selected" : ""}>Name</option>
         </select>
       </div>
-      ${list.length ? `<div class="grid">${list.map(productCard).join("")}</div>` : `<p class="empty">Nothing matches that search yet.</p>`}`;
+      ${list.length ? `<div class="grid">${list.map((p) => productCard(p)).join("")}</div>` : `<p class="empty">Nothing matches that search yet.</p>`}`;
   };
 
   views.product = (id) => {
