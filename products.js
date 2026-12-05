@@ -12,6 +12,10 @@
 const CASE_OPTIONS = true;
 
 window.PRODUCTS = [
+  { id: "pepsafe-300", name: "PepSafe 300 Count", number: "", price: null, category: "Custom Cases",
+    description: "300 count PepSafe case, rainbow finish with the PepSafe logo on the front.",
+    images: ["images/pepsafe-300-front.jpg", "images/pepsafe-300-angle.jpg", "images/pepsafe-300-open.jpg"],
+    featured: false, options: false, stock: null },
   { id: "weekly-prefilled-case", name: "Weekly Prefilled Case", number: "", price: null, category: "Custom Cases",
     description: "Weekly case with seven compartments, Monday through Sunday, and the day names printed on the lid.",
     images: ["images/weekly-prefilled-closed.jpg", "images/weekly-prefilled-open.jpg"],
