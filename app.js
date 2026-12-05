@@ -98,7 +98,7 @@
       <div class="card-img">${photo(p)}${stockBadge(p)}</div>
       <div class="card-body">
         <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.category)}</div></div>
-        <div class="price">${esc(label || priceText(p))}</div>
+        <div class="price${label ? " custom-label" : ""}">${esc(label || priceText(p))}</div>
       </div>
     </a>`;
 
@@ -360,7 +360,7 @@
         <p class="muted">Lid art, logos and brand designs we've printed for customers. Every piece is built to spec, with your logo, colors and insert layout. Tap any case to see more photos and request a quote.</p>
         <a class="btn" href="#/custom">Start a custom order</a>
       </section>
-      <div class="grid">${items.map((p) => productCard(p, "Request your own custom")).join("")}</div>`;
+      <div class="grid">${items.map((p) => productCard(p, "Request Your Own Custom")).join("")}</div>`;
   };
 
   views.notFound = () => `
