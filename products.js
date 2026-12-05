@@ -12,6 +12,10 @@
 const CASE_OPTIONS = true;
 
 window.PRODUCTS = [
+  { id: "pepsafe-350", name: "Larry the Peptide Guy: PepSafe 350", number: "", price: null, category: "Custom Cases",
+    description: "350-count PepSafe case with a custom lid logo. Holds 300 × 3 mL vials and 50 × 10 mL vials across four drawers.",
+    images: ["images/pepsafe-350-closed.jpg", "images/pepsafe-350-lid.jpg", "images/pepsafe-350-side.jpg", "images/pepsafe-350-inside.jpg"],
+    featured: true, options: false, stock: null },
   { id: "box-1-vial", name: "1-Vial Box", number: "", price: 5, category: "Standard Boxes",
     description: "Solid compact case with a single-vial slot. No lid artwork. Pick your color.",
     images: ["images/box-1-vial.jpg".replace("box-","box-")],
