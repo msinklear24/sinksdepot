@@ -133,12 +133,11 @@
   const isPortfolio = (p) => p.category === "Custom Cases";
 
   views.shop = (params) => {
-    const shopItems = P.filter((p) => !isPortfolio(p));
-    const cats = [...new Set(shopItems.map((p) => p.category))];
+    const cats = ["Standard Boxes", "Custom Cases", "Vial Caps"];
     const active = params.get("cat") || "All";
     const q = (params.get("q") || "").toLowerCase();
     const sort = params.get("sort") || "featured";
-    let list = shopItems.filter((p) => (active === "All" || p.category === active) &&
+    let list = P.filter((p) => (active === "All" ? !isPortfolio(p) : p.category === active) &&
       (!q || (p.name + " " + p.description).toLowerCase().includes(q)));
     if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     const chipHref = (c) => `#/shop?cat=${encodeURIComponent(c)}&sort=${sort}${q ? "&q=" + encodeURIComponent(q) : ""}`;

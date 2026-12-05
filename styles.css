@@ -206,3 +206,10 @@ summary { cursor: pointer; font-weight: 600; }
 /* Portfolio card call-to-action: allow wrapping so the full text shows */
 .price.custom-label { white-space: normal; font-size: .95rem; line-height: 1.3; text-align: right; }
 @media (max-width: 560px) { .price.custom-label { text-align: left; } }
+
+/* Shop toolbar on phones: search takes a full row */
+@media (max-width: 560px) {
+  .toolbar { gap: 10px; }
+  .toolbar .search { flex: 1 1 100%; max-width: none; }
+  .toolbar select { flex: 1 1 auto; }
+}
