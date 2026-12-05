@@ -12,6 +12,10 @@
 const CASE_OPTIONS = true;
 
 window.PRODUCTS = [
+  { id: "weekly-prefilled-case", name: "Weekly Prefilled Case", number: "", price: null, category: "Custom Cases",
+    description: "Weekly case with seven compartments, Monday through Sunday, and the day names printed on the lid.",
+    images: ["images/weekly-prefilled-closed.jpg", "images/weekly-prefilled-open.jpg"],
+    featured: false, options: false, stock: null },
   { id: "milwaukee-packout-insert", name: "Milwaukee Packout Insert", number: "", price: null, category: "Custom Cases",
     description: "Custom vial insert built to fit a Milwaukee PACKOUT case.",
     images: ["images/packout-insert-open.jpg", "images/packout-insert-lid.jpg"],
