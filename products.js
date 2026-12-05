@@ -12,6 +12,10 @@
 const CASE_OPTIONS = true;
 
 window.PRODUCTS = [
+  { id: "milwaukee-packout-insert", name: "Milwaukee Packout Insert", number: "", price: null, category: "Custom Cases",
+    description: "Custom vial insert built to fit a Milwaukee PACKOUT case.",
+    images: ["images/packout-insert-open.jpg", "images/packout-insert-lid.jpg"],
+    featured: false, options: false, stock: null },
   { id: "pepsafe-350", name: "350 count- PepSafe Case", number: "", price: null, category: "Custom Cases",
     description: "300-3mL vials & 50-10mL vials",
     images: ["images/pepsafe-350-closed.jpg", "images/pepsafe-350-lid.jpg", "images/pepsafe-350-side.jpg", "images/pepsafe-350-inside.jpg"],
