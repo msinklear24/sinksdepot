@@ -19,13 +19,13 @@
   document.title = S.name;
   const footerLinks = $(".footer-links");
   if (footerLinks && S.social) {
-    Object.values(S.social).forEach((s) => {
+    Object.entries(S.social).forEach(([name, s]) => {
       if (!s || !s.url) return;
       const a = document.createElement("a");
       a.href = s.url;
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = s.label;
+      a.textContent = name.charAt(0).toUpperCase() + name.slice(1);
       footerLinks.appendChild(a);
     });
   }
