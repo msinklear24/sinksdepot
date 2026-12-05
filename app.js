@@ -130,12 +130,15 @@
       </section>`;
   };
 
+  const isPortfolio = (p) => p.category === "Custom Cases";
+
   views.shop = (params) => {
-    const cats = [...new Set(P.map((p) => p.category))];
+    const shopItems = P.filter((p) => !isPortfolio(p));
+    const cats = [...new Set(shopItems.map((p) => p.category))];
     const active = params.get("cat") || "All";
     const q = (params.get("q") || "").toLowerCase();
     const sort = params.get("sort") || "featured";
-    let list = P.filter((p) => (active === "All" || p.category === active) &&
+    let list = shopItems.filter((p) => (active === "All" || p.category === active) &&
       (!q || (p.name + " " + p.description).toLowerCase().includes(q)));
     if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     const chipHref = (c) => `#/shop?cat=${encodeURIComponent(c)}&sort=${sort}${q ? "&q=" + encodeURIComponent(q) : ""}`;
@@ -347,6 +350,18 @@
       <details><summary>What if something arrives damaged?</summary><p class="muted">Email us with a photo as soon as it arrives and we'll sort out a reprint or refund.</p></details>
       <details><summary>How do I get in touch?</summary><p class="muted">Email <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>${S.social && S.social.tiktok ? `, DM <a href="${esc(S.social.tiktok.url)}" target="_blank" rel="noopener">${esc(S.social.tiktok.label)}</a> on TikTok` : ""}${S.social && S.social.telegram ? `, or message <a href="${esc(S.social.telegram.url)}" target="_blank" rel="noopener">${esc(S.social.telegram.label)}</a> on Telegram` : ""}.</p></details>
     </div>`;
+
+  views.portfolio = () => {
+    const items = P.filter(isPortfolio);
+    return `
+      <section class="portfolio-intro">
+        <p class="page-kicker">Portfolio</p>
+        <h1 class="page-title">Custom prints</h1>
+        <p class="muted">Lid art, logos and brand designs we've printed for customers. Every piece is built to spec, with your logo, colors and insert layout. Tap any case to see more photos and request a quote.</p>
+        <a class="btn" href="#/custom">Start a custom order</a>
+      </section>
+      <div class="grid">${items.map(productCard).join("")}</div>`;
+  };
 
   views.notFound = () => `
     <section class="empty"><h1>Page not found</h1><p><a href="#/">Back to the home page</a></p></section>`;

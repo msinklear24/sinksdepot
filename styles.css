@@ -197,3 +197,8 @@ summary { cursor: pointer; font-weight: 600; }
 .gallery .shot img { width: 100%; height: 100%; object-fit: contain; }
 .card-img img { object-fit: contain !important; background: #f1ede8; }
 @media (max-width: 860px) { .gallery { grid-template-columns: 1fr 1fr; } }
+
+/* Portfolio */
+.portfolio-intro { max-width: 680px; margin: 36px 0 28px; }
+.portfolio-intro .btn { margin-top: 10px; }
+.page-kicker { font: 700 13px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
