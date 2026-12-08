@@ -86,6 +86,9 @@
     return `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(p.name)} placeholder" style="background:${PALETTE[3]}"><rect x="80" y="80" width="140" height="140" rx="12" fill="${PALETTE[0]}" stroke="${PALETTE[2]}" stroke-width="4"/></svg>`;
   }
 
+  // Silent looping product video (muted so it can autoplay on phones)
+  const videoShot = (src) => `<figure class="shot"><video src="${esc(src)}" autoplay muted loop playsinline controls preload="metadata"></video></figure>`;
+
   const stockBadge = (p) => {
     if (p.stock === null || p.stock === undefined) return "";
     if (p.stock === 0) return `<span class="badge out">Sold out</span>`;
@@ -111,6 +114,7 @@
     const spotlight = spot ? `
       <section class="spotlight" aria-label="Featured product">
         <div class="spot-gallery">
+          ${spot.video ? videoShot(spot.video) : ""}
           ${(spot.images || []).map((src) => `<figure class="shot"><img src="${esc(src)}" alt="${esc(spot.name)}" loading="lazy" /></figure>`).join("")}
         </div>
         <div class="spot-info">
@@ -173,7 +177,7 @@
   views.product = (id) => {
     const p = byId(id);
     if (!p) return views.notFound();
-    const gallery = (p.images && p.images.length ? p.images : [null])
+    const gallery = (p.video ? videoShot(p.video) : "") + (p.images && p.images.length ? p.images : [null])
       .map((src) => `<figure class="shot">${src ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" />` : photo(p)}</figure>`)
       .join("");
     const quoteOnly = !hasPrice(p);

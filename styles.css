@@ -223,3 +223,6 @@ summary { cursor: pointer; font-weight: 600; }
 .spot-info p { color: var(--muted); }
 .spot-info .btn { margin-top: 12px; }
 @media (max-width: 860px) { .spotlight { grid-template-columns: 1fr; padding: 16px; } }
+
+/* Product videos */
+.gallery .shot video, .spot-gallery .shot video { width: 100%; height: auto; display: block; background: #000; }

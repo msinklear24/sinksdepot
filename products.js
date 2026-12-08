@@ -12,8 +12,9 @@
 const CASE_OPTIONS = true;
 
 window.PRODUCTS = [
-  { id: "tide-roller", name: "Tide Roller", number: "", price: null, category: "Tools",
-    description: "Motorized vial roller that stops rolling vials by hand. Swap the drum for 3 mL or 5/10 mL vials.",
+  { id: "tide-roller", name: "Tide Roller", number: "", price: 65, category: "Tools",
+    description: "Motorized vial roller that assists with reconstitution. Holds 7 × 3 mL vials, or 3 × 5/10 mL vials. Powered by 2 AA batteries (included).",
+    video: "images/tide-roller.mp4",
     images: ["images/tide-roller-1.jpg", "images/tide-roller-2.jpg"],
     featured: false, options: false, stock: null },
   { id: "pepsafe-300", name: "PepSafe 300 Count", number: "", price: null, category: "Custom Cases",
