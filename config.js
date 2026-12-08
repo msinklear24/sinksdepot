@@ -20,6 +20,9 @@ window.SHOP = {
     freeOver: 100.0,
   },
 
+  // Product shown in the big spotlight on the home page. Use a product id from products.js.
+  featuredProductId: "tide-roller",
+
   // No separate material upgrade yet. Add entries here if you start charging for them.
   materials: [],
 

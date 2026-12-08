@@ -213,3 +213,13 @@ summary { cursor: pointer; font-weight: 600; }
   .toolbar .search { flex: 1 1 100%; max-width: none; }
   .toolbar select { flex: 1 1 auto; }
 }
+
+/* Home spotlight: one featured product, large */
+.spotlight { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; background: var(--surface); border: 2px solid var(--ink); border-radius: 24px; padding: 24px; box-shadow: 8px 8px 0 var(--ink); margin: 0 0 56px; }
+.spot-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spot-gallery .shot { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #f1ede8; }
+.spot-gallery img { width: 100%; height: auto; display: block; }
+.spot-info h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 10px; }
+.spot-info p { color: var(--muted); }
+.spot-info .btn { margin-top: 12px; }
+@media (max-width: 860px) { .spotlight { grid-template-columns: 1fr; padding: 16px; } }

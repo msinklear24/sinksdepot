@@ -106,7 +106,20 @@
   const views = {};
 
   views.home = () => {
-    const featured = P.filter((p) => p.featured);
+    const spot = P.find((p) => p.id === S.featuredProductId);
+    const others = P.filter((p) => p.featured && (!spot || p.id !== spot.id));
+    const spotlight = spot ? `
+      <section class="spotlight" aria-label="Featured product">
+        <div class="spot-gallery">
+          ${(spot.images || []).map((src) => `<figure class="shot"><img src="${esc(src)}" alt="${esc(spot.name)}" loading="lazy" /></figure>`).join("")}
+        </div>
+        <div class="spot-info">
+          <p class="page-kicker">Featured</p>
+          <h2>${esc(spot.name)}</h2>
+          <p>${esc(spot.description)}</p>
+          <a class="btn" href="#/product/${esc(spot.id)}">View ${esc(spot.name)}</a>
+        </div>
+      </section>` : "";
     return `
       <section class="hero">
         <div>
@@ -124,16 +137,17 @@
         <div class="perk"><strong>Your colors, your logo</strong><span>Standard boxes come in your pick of colors. Lid art and brands are built to spec.</span></div>
         <div class="perk"><strong>Sized to your gear</strong><span>Inserts fit your vials, pens and syringes.</span></div>
       </section>
+      ${spotlight}
       <section>
         <div class="section-head"><h2>Featured</h2><a href="#/shop">See all →</a></div>
-        <div class="grid">${featured.map((p) => productCard(p)).join("")}</div>
+        <div class="grid">${others.map((p) => productCard(p)).join("")}</div>
       </section>`;
   };
 
   const isPortfolio = (p) => p.category === "Custom Cases";
 
   views.shop = (params) => {
-    const cats = ["Standard Boxes", "Custom Cases", "Vial Caps"];
+    const cats = ["Standard Boxes", "Tools", "Custom Cases", "Vial Caps"];
     const active = params.get("cat") || "All";
     const q = (params.get("q") || "").toLowerCase();
     const sort = params.get("sort") || "featured";
