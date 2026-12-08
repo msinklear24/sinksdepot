@@ -226,3 +226,8 @@ summary { cursor: pointer; font-weight: 600; }
 
 /* Product videos */
 .gallery .shot video, .spot-gallery .shot video { width: 100%; height: auto; display: block; background: #000; }
+
+/* Full-size photo viewer (portfolio) */
+.lightbox { position: fixed; inset: 0; background: rgba(20,18,16,.92); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; cursor: default; }
+.lightbox-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }

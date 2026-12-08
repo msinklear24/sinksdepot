@@ -404,8 +404,34 @@
     bind(name, params);
   }
 
+  // Full-size photo overlay; tap outside the photo, the × button, or press Esc to close
+  function openLightbox(src, alt) {
+    const box = document.createElement("div");
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<button class="lightbox-close" aria-label="Close photo">×</button><img src="${esc(src)}" alt="${esc(alt)}" />`;
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); };
+    box.addEventListener("click", (e) => { if (e.target.tagName !== "IMG") close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(box);
+    box.querySelector(".lightbox-close").focus();
+  }
+
   // ---------- Event binding per view ----------
   function bind(name, params) {
+    if (name === "portfolio") {
+      // Tapping a portfolio photo opens it full size instead of going to the product page
+      document.querySelectorAll("#main .card-img img").forEach((img) => {
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openLightbox(img.getAttribute("src"), img.alt);
+        });
+      });
+    }
     if (name === "shop") {
       const search = $("#search");
       const sort = $("#sort");
