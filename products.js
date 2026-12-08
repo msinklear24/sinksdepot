@@ -15,7 +15,7 @@ window.PRODUCTS = [
   { id: "tide-roller", name: "Tide Roller", number: "", price: 65, category: "Tools",
     description: "Motorized vial roller that assists with reconstitution. Holds 7 × 3 mL vials, or 3 × 5/10 mL vials. Powered by 2 AA batteries (included).",
     video: "images/tide-roller.mp4",
-    images: ["images/tide-roller-1.jpg", "images/tide-roller-2.jpg"],
+    images: ["images/tide-roller-2.jpg"],
     featured: false, options: false, stock: null },
   { id: "pep-up-peptides", name: "Pep Up Peptides", number: "", price: null, category: "Custom Cases",
     description: "Custom logo lid with pink latches and a pink vial insert. Shown in several sizes.",
