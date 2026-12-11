@@ -231,3 +231,10 @@ summary { cursor: pointer; font-weight: 600; }
 .lightbox { position: fixed; inset: 0; background: rgba(20,18,16,.92); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; cursor: default; }
 .lightbox-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+.lightbox { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); color: var(--ink); font-size: 32px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding-bottom: 4px; }
+.lightbox-nav.prev { left: 12px; }
+.lightbox-nav.next { right: 12px; }
+.lightbox-dots { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.lightbox-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); }
+.lightbox-dots span.on { background: #fff; }
