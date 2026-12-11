@@ -404,18 +404,52 @@
     bind(name, params);
   }
 
-  // Full-size photo overlay; tap outside the photo, the × button, or press Esc to close
-  function openLightbox(src, alt) {
+  // Full-size photo overlay. Swipe left/right (or use the arrows / arrow keys) to see the
+  // case's other photos. Tap outside the photo, the × button, or press Esc to close.
+  function openLightbox(srcs, start, alt) {
+    let i = start || 0;
+    const many = srcs.length > 1;
     const box = document.createElement("div");
     box.className = "lightbox";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
-    box.innerHTML = `<button class="lightbox-close" aria-label="Close photo">×</button><img src="${esc(src)}" alt="${esc(alt)}" />`;
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); };
-    box.addEventListener("click", (e) => { if (e.target.tagName !== "IMG") close(); });
+    box.innerHTML = `<button class="lightbox-close" aria-label="Close photo">×</button>
+      <img alt="${esc(alt)}" draggable="false" />
+      ${many ? `<button class="lightbox-nav prev" aria-label="Previous photo">‹</button>
+      <button class="lightbox-nav next" aria-label="Next photo">›</button>
+      <div class="lightbox-dots">${srcs.map(() => "<span></span>").join("")}</div>` : ""}`;
+    const img = box.querySelector("img");
+    const dots = box.querySelectorAll(".lightbox-dots span");
+    const show = (n) => {
+      i = (n + srcs.length) % srcs.length;
+      img.src = srcs[i];
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      // Preload the neighbours so swiping feels instant
+      if (many) [i + 1, i - 1].forEach((k) => { new Image().src = srcs[(k + srcs.length) % srcs.length]; });
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+      else if (many && e.key === "ArrowRight") show(i + 1);
+      else if (many && e.key === "ArrowLeft") show(i - 1);
+    };
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    box.addEventListener("click", (e) => {
+      if (e.target.closest(".lightbox-nav")) { show(i + (e.target.closest(".next") ? 1 : -1)); return; }
+      if (e.target.tagName !== "IMG") close();
+    });
+    // Swipe: a mostly-sideways drag of 40px or more changes the photo
+    let x0 = null, y0 = 0;
+    box.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (x0 === null || !many) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); show(i + (dx < 0 ? 1 : -1)); }
+    });
     document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
     document.body.appendChild(box);
+    show(i);
     box.querySelector(".lightbox-close").focus();
   }
 
@@ -428,7 +462,10 @@
         img.addEventListener("click", (e) => {
           e.preventDefault();
           e.stopPropagation();
-          openLightbox(img.getAttribute("src"), img.alt);
+          const id = (img.closest("a.card")?.getAttribute("href") || "").split("/").pop();
+          const p = byId(id);
+          const srcs = p && p.images && p.images.length ? p.images : [img.getAttribute("src")];
+          openLightbox(srcs, Math.max(0, srcs.indexOf(img.getAttribute("src"))), img.alt);
         });
       });
     }
