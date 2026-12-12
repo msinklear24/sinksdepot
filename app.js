@@ -183,8 +183,12 @@
   views.product = (id) => {
     const p = byId(id);
     if (!p) return views.notFound();
-    const gallery = (p.video ? videoShot(p.video) : "") + (p.images && p.images.length ? p.images : [null])
-      .map((src) => `<figure class="shot">${src ? `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" />` : photo(p)}</figure>`)
+    // Products with a photo per color show one big photo that follows the color picker.
+    const perColor = p.options && colorsFor(p)[0].image;
+    const gallery = perColor
+      ? `<figure class="shot"><img id="main-shot" src="${esc(colorsFor(p)[0].image)}" alt="${esc(p.name)}" /></figure>`
+      : (p.video ? videoShot(p.video) : "") + (p.images && p.images.length ? p.images : [null])
+      .map((src, i) => `<figure class="shot">${src ? `<img ${i === 0 ? 'id="main-shot" ' : ""}src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" />` : photo(p)}</figure>`)
       .join("");
     const quoteOnly = !hasPrice(p);
     const out = p.stock === 0;
@@ -271,7 +275,7 @@
       const max = p.stock ?? 99;
       return `
         <div class="cart-item">
-          <div class="thumb">${photo(p)}</div>
+          <div class="thumb">${c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
             <div class="opts">${[packById(p, l.pack)?.label, c && c.label, m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
@@ -512,6 +516,8 @@
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
         const cn = $("#color-name");
         if (cn && form.color) cn.textContent = colorById(form.color.value)?.label || "";
+        const shot = $("#main-shot"), ci = form.color && colorById(form.color.value)?.image;
+        if (shot && ci) shot.src = ci;
         price.textContent = hasPacks(p) ? money(packById(p, form.pack?.value).price) : money(p.price + extra);
       };
       form.addEventListener("change", refresh);
