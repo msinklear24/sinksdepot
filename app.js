@@ -6,7 +6,9 @@
   const money = (n) => new Intl.NumberFormat(S.locale, { style: "currency", currency: S.currency }).format(n);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const byId = (id) => P.find((p) => p.id === id);
-  const colorById = (id) => S.colors.find((c) => c.id === id);
+  // Products can carry their own color list (e.g. TPU caps); otherwise the shop-wide colors apply.
+  const colorsFor = (p) => (p && Array.isArray(p.colors) && p.colors.length ? p.colors : S.colors);
+  const colorById = (id) => S.colors.find((c) => c.id === id) || P.flatMap((p) => p.colors || []).find((c) => c.id === id);
   const matById = (id) => S.materials.find((m) => m.id === id);
   const hasPrice = (p) => typeof p.price === "number";
   // Pack-size products (e.g. vial caps) carry a list of packs; the card shows the cheapest one.
@@ -188,9 +190,9 @@
     const out = p.stock === 0;
     const colorOpts = p.options && !quoteOnly ? `
       <fieldset class="option-group">
-        <legend>Color</legend>
+        <legend>Color: <span id="color-name">${esc(colorsFor(p)[0].label)}</span></legend>
         <div class="swatches">
-          ${S.colors.map((c, i) => `
+          ${colorsFor(p).map((c, i) => `
             <label class="swatch" title="${esc(c.label)}">
               <input type="radio" name="color" value="${esc(c.id)}" ${i === 0 ? "checked" : ""} aria-label="${esc(c.label)}" />
               <span style="background:${esc(c.hex)}"></span>
@@ -246,7 +248,7 @@
           <p>${esc(p.description)}</p>
           <div class="meta">
             ${p.printTime ? `<span>Print time: ${esc(p.printTime)}</span>` : ""}
-            <span>${p.stock === null || p.stock === undefined ? "Made to order" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}</span>
+            <span>${p.readyToShip ? "Ready to ship" : p.stock === null || p.stock === undefined ? "Made to order" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}</span>
           </div>
           ${buySection}
         </div>
@@ -508,6 +510,8 @@
       const refresh = () => {
         const mat = form.material?.value;
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
+        const cn = $("#color-name");
+        if (cn && form.color) cn.textContent = colorById(form.color.value)?.label || "";
         price.textContent = hasPacks(p) ? money(packById(p, form.pack?.value).price) : money(p.price + extra);
       };
       form.addEventListener("change", refresh);
