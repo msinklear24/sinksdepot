@@ -118,6 +118,19 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .swatch span { display: block; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; box-shadow: inset 0 0 0 3px var(--surface); }
 .swatch input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--surface), 0 0 0 2px var(--yellow); }
 .swatch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatch.mto span { filter: grayscale(.85); opacity: .45; }
+.swatch.mto input:checked + span { opacity: .8; }
+.swatch.mix span { background: conic-gradient(#cc1450, #f0703a, #ffffff, #2fa84f, #1f5fd6, #1c1c1c, #cc1450); }
+.mix-panel { margin-top: 14px; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.mix-panel .small { margin: 0 0 10px; }
+.mix-panel .ok { color: #2fa84f; }
+.mix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px; }
+.mix-row { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.mix-row i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+.mix-row.mto i { filter: grayscale(.85); opacity: .45; }
+.mix-row span { flex: 1; }
+.mix-row em { font-style: normal; font-size: .75rem; color: var(--muted); }
+.mix-row input { width: 64px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pill input { position: absolute; opacity: 0; }
 .pill span { display: inline-block; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: .9rem; background: var(--surface); }

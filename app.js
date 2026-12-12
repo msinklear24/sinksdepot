@@ -14,6 +14,23 @@
   // Pack-size products (e.g. vial caps) carry a list of packs; the card shows the cheapest one.
   const hasPacks = (p) => Array.isArray(p.packs) && p.packs.length > 0;
   const packById = (p, id) => (hasPacks(p) ? p.packs.find((k) => k.id === id) || p.packs[0] : null);
+  // Mix & match: a pack split across colors, stored on the cart line as { colorId: count }.
+  const canMix = (p) => p && p.mixAndMatch && hasPacks(p);
+  const packCount = (p, packId) => parseInt(packById(p, packId)?.id, 10) || 0;
+  const mixText = (mix) => Object.entries(mix || {}).filter(([, n]) => n > 0)
+    .map(([id, n]) => `${colorById(id)?.label || id} ×${n}`).join(", ");
+  const lineColorLabel = (l) => {
+    if (l.color === "mix") return `Mix: ${mixText(l.mix)}`;
+    const c = l.color ? colorById(l.color) : null;
+    return c ? c.label + (c.madeToOrder ? " (made to order)" : "") : "";
+  };
+  const shipStatus = (p, colorId, mix) => {
+    if (!p.readyToShip) return p.stock === null || p.stock === undefined ? "Made to order" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`;
+    const mto = colorId === "mix"
+      ? Object.entries(mix || {}).some(([id, n]) => n > 0 && colorById(id)?.madeToOrder)
+      : colorById(colorId)?.madeToOrder;
+    return mto ? "Made to order" : "Ready to ship now!";
+  };
   const priceText = (p) => (!hasPrice(p) ? "Request a quote" : hasPacks(p) ? `From ${money(Math.min(...p.packs.map((k) => k.price)))}` : money(p.price));
 
   // ---------- Branding & footer ----------
@@ -63,7 +80,7 @@
   }
 
   function addToCart(line) {
-    const key = [line.id, line.color || "", line.material || "", line.pack || ""].join("|");
+    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : ""].join("|");
     const p = byId(line.id);
     const existing = cart.find((l) => l.key === key);
     const max = p.stock ?? 99;
@@ -197,11 +214,28 @@
         <legend>Color: <span id="color-name">${esc(colorsFor(p)[0].label)}</span></legend>
         <div class="swatches">
           ${colorsFor(p).map((c, i) => `
-            <label class="swatch" title="${esc(c.label)}">
-              <input type="radio" name="color" value="${esc(c.id)}" ${i === 0 ? "checked" : ""} aria-label="${esc(c.label)}" />
+            <label class="swatch${c.madeToOrder ? " mto" : ""}" title="${esc(c.label)}${c.madeToOrder ? " (made to order)" : ""}">
+              <input type="radio" name="color" value="${esc(c.id)}" ${i === 0 ? "checked" : ""} aria-label="${esc(c.label)}${c.madeToOrder ? " (made to order)" : ""}" />
               <span style="background:${esc(c.hex)}"></span>
             </label>`).join("")}
+          ${canMix(p) ? `
+            <label class="swatch mix" title="Mix &amp; match">
+              <input type="radio" name="color" value="mix" aria-label="Mix and match colors" />
+              <span></span>
+            </label>` : ""}
         </div>
+        ${canMix(p) ? `
+        <div class="mix-panel" id="mix-panel" hidden>
+          <p class="small">Split your pack across colors. <strong id="mix-left"></strong></p>
+          <div class="mix-grid">
+            ${colorsFor(p).map((c) => `
+              <label class="mix-row${c.madeToOrder ? " mto" : ""}">
+                <i style="background:${esc(c.hex)}"></i>
+                <span>${esc(c.label)}${c.madeToOrder ? ' <em>made to order</em>' : ""}</span>
+                <input type="number" min="0" step="1" value="0" inputmode="numeric" data-mix="${esc(c.id)}" aria-label="${esc(c.label)} count" />
+              </label>`).join("")}
+          </div>
+        </div>` : ""}
       </fieldset>
       ${S.materials.length ? `<fieldset class="option-group">
         <legend>Material</legend>
@@ -252,7 +286,7 @@
           <p>${esc(p.description)}</p>
           <div class="meta">
             ${p.printTime ? `<span>Print time: ${esc(p.printTime)}</span>` : ""}
-            <span>${p.readyToShip ? "Ready to ship" : p.stock === null || p.stock === undefined ? "Made to order" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}</span>
+            <span id="ship-status">${esc(shipStatus(p, p.options && !quoteOnly ? colorsFor(p)[0].id : ""))}</span>
           </div>
           ${buySection}
         </div>
@@ -278,7 +312,7 @@
           <div class="thumb">${c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="opts">${[packById(p, l.pack)?.label, c && c.label, m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
+            <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
           </div>
           <div class="right">
             <div class="price">${money(unitPrice(l) * l.qty)}</div>
@@ -511,24 +545,56 @@
       if (!form || !p) return;
       const qty = $("#qty");
       const price = $("#price");
+      const readMix = () => {
+        const mix = {};
+        let sum = 0;
+        form.querySelectorAll("[data-mix]").forEach((i) => {
+          const n = Math.max(0, parseInt(i.value, 10) || 0);
+          if (n) { mix[i.dataset.mix] = n; sum += n; }
+        });
+        return { mix, sum };
+      };
       const refresh = () => {
         const mat = form.material?.value;
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
         const cn = $("#color-name");
-        if (cn && form.color) cn.textContent = colorById(form.color.value)?.label || "";
+        const isMix = form.color && form.color.value === "mix";
+        if (cn && form.color) cn.textContent = isMix ? "Mix & match" : lineColorLabel({ color: form.color.value });
+        const mixPanel = $("#mix-panel");
+        if (mixPanel) {
+          mixPanel.hidden = !isMix;
+          const total = packCount(p, form.pack?.value);
+          const used = readMix().sum;
+          const left = $("#mix-left");
+          left.textContent = used === total ? `All ${total} assigned ✓` : used < total ? `${total - used} of ${total} left to assign` : `${used - total} too many (pack holds ${total})`;
+          left.className = used === total ? "ok" : "";
+        }
+        const st = $("#ship-status");
+        if (st && form.color) st.textContent = shipStatus(p, form.color.value, readMix().mix);
         const shot = $("#main-shot"), ci = form.color && colorById(form.color.value)?.image;
         if (shot && ci) shot.src = ci;
         price.textContent = hasPacks(p) ? money(packById(p, form.pack?.value).price) : money(p.price + extra);
       };
       form.addEventListener("change", refresh);
+      form.addEventListener("input", refresh);
       form.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
         const max = p.stock ?? 99;
         qty.value = Math.min(max, Math.max(1, (parseInt(qty.value) || 1) + Number(b.dataset.q)));
       }));
       form.addEventListener("submit", (e) => {
         e.preventDefault();
+        const isMix = form.color && form.color.value === "mix";
+        if (isMix) {
+          const total = packCount(p, form.pack?.value);
+          if (readMix().sum !== total) {
+            toast(`Assign exactly ${total} caps across your colors`);
+            $("#mix-panel").querySelector("input")?.focus();
+            return;
+          }
+        }
         addToCart({
           id: p.id,
+          mix: isMix ? readMix().mix : undefined,
           color: p.options && form.color ? form.color.value : "",
           material: p.options && form.material ? form.material.value : "",
           pack: hasPacks(p) && form.pack ? form.pack.value : "",
@@ -564,7 +630,7 @@
           customer: { name: data.name, email: data.email, address: data.address, city: data.city, zip: data.zip, notes: data.notes },
           items: cart.map((l) => {
             const p = byId(l.id);
-            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: colorById(l.color)?.label || "", material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
+            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: lineColorLabel(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
           }),
           subtotal: sub,
           shipping: shippingFor(sub),
