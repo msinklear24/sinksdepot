@@ -137,10 +137,10 @@ window.PRODUCTS = [
     description: "Full-color anime lid art on a holographic black case, mixed 3 mL & 10 mL vial insert, divided lid.",
     images: ["images/p18-majin-vegeta-top.jpg", "images/p18-majin-vegeta-angle.jpg", "images/p18-majin-vegeta-inside.jpg"],
     featured: false, options: CASE_OPTIONS, stock: null },
-  { id: "tpu-vial-caps", name: "TPU Vial Caps", number: "", price: 5.5, category: "Vial Caps",
+  { id: "tpu-vial-caps", name: "TPU Vial Caps", number: "", price: 5, category: "Vial Caps",
     description: "Flexible TPU vial caps, printed in-house. Pick your color: blue, orange, red, white or translucent. Sold in packs of 10, 20, 50 or 100.",
     packs: [
-      { id: "10", label: "10 pack", price: 5.5 },
+      { id: "10", label: "10 pack", price: 5 },
       { id: "20", label: "20 pack", price: 10 },
       { id: "50", label: "50 pack", price: 20 },
       { id: "100", label: "100 pack", price: 35 },
