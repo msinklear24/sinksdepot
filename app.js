@@ -309,7 +309,7 @@
       const max = p.stock ?? 99;
       return `
         <div class="cart-item">
-          <div class="thumb">${c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
+          <div class="thumb">${l.color === "mix" && p.mixImage ? `<img src="${esc(p.mixImage)}" alt="${esc(p.name + " mixed colors")}" loading="lazy" />` : c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
             <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
@@ -571,7 +571,7 @@
         }
         const st = $("#ship-status");
         if (st && form.color) st.textContent = shipStatus(p, form.color.value, readMix().mix);
-        const shot = $("#main-shot"), ci = form.color && colorById(form.color.value)?.image;
+        const shot = $("#main-shot"), ci = form.color && (form.color.value === "mix" ? p.mixImage : colorById(form.color.value)?.image);
         if (shot && ci) shot.src = ci;
         price.textContent = hasPacks(p) ? money(packById(p, form.pack?.value).price) : money(p.price + extra);
       };

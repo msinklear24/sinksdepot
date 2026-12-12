@@ -156,7 +156,8 @@ window.PRODUCTS = [
       { id: "tpu-green", label: "Green", hex: "#2fa84f", madeToOrder: true },
     ],
     mixAndMatch: true, // adds a "Mix & match" option to split a pack across colors
-    images: ["images/tpu-vial-caps-blue.jpg", "images/tpu-vial-caps-orange.jpg", "images/tpu-vial-caps-red.jpg", "images/tpu-vial-caps-white.jpg", "images/tpu-vial-caps-translucent.jpg"],
+    mixImage: "images/tpu-vial-caps-mixed.jpg", // shown when "Mix & match" is picked
+    images: ["images/tpu-vial-caps-mixed.jpg", "images/tpu-vial-caps-blue.jpg", "images/tpu-vial-caps-orange.jpg", "images/tpu-vial-caps-red.jpg", "images/tpu-vial-caps-white.jpg", "images/tpu-vial-caps-translucent.jpg"],
     readyToShip: true,
     featured: true, options: true, stock: null },
   { id: "vial-caps", name: "Vial Caps", number: "", price: null, category: "Vial Caps",
