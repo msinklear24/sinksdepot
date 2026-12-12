@@ -9,7 +9,10 @@
   const colorById = (id) => S.colors.find((c) => c.id === id);
   const matById = (id) => S.materials.find((m) => m.id === id);
   const hasPrice = (p) => typeof p.price === "number";
-  const priceText = (p) => (hasPrice(p) ? money(p.price) : "Request a quote");
+  // Pack-size products (e.g. vial caps) carry a list of packs; the card shows the cheapest one.
+  const hasPacks = (p) => Array.isArray(p.packs) && p.packs.length > 0;
+  const packById = (p, id) => (hasPacks(p) ? p.packs.find((k) => k.id === id) || p.packs[0] : null);
+  const priceText = (p) => (!hasPrice(p) ? "Request a quote" : hasPacks(p) ? `From ${money(Math.min(...p.packs.map((k) => k.price)))}` : money(p.price));
 
   // ---------- Branding & footer ----------
   $("#logo").innerHTML = `<img src="${esc(S.logo)}" alt="${esc(S.name)}" />`;
@@ -44,6 +47,7 @@
   const unitPrice = (line) => {
     const p = byId(line.id);
     if (!p || !hasPrice(p)) return 0;
+    if (hasPacks(p)) return packById(p, line.pack).price;
     return p.price + (p.options && line.material ? matById(line.material)?.extra || 0 : 0);
   };
   const cartSubtotal = () => cart.reduce((sum, l) => sum + unitPrice(l) * l.qty, 0);
@@ -57,7 +61,7 @@
   }
 
   function addToCart(line) {
-    const key = [line.id, line.color || "", line.material || ""].join("|");
+    const key = [line.id, line.color || "", line.material || "", line.pack || ""].join("|");
     const p = byId(line.id);
     const existing = cart.find((l) => l.key === key);
     const max = p.stock ?? 99;
@@ -203,12 +207,24 @@
             </label>`).join("")}
         </div>
       </fieldset>` : ""}` : "";
+    const packOpts = hasPacks(p) && !quoteOnly ? `
+      <fieldset class="option-group">
+        <legend>Pack size</legend>
+        <div class="pills">
+          ${p.packs.map((k, i) => `
+            <label class="pill">
+              <input type="radio" name="pack" value="${esc(k.id)}" ${i === 0 ? "checked" : ""} />
+              <span>${esc(k.label)} · ${money(k.price)}</span>
+            </label>`).join("")}
+        </div>
+      </fieldset>` : "";
     const buySection = quoteOnly
       ? `<a class="btn" href="#/custom?item=${encodeURIComponent(p.name)}">Request a quote</a>
          <p class="note">Every case is built to order. Send us your logo, colors and insert needs and we'll reply with a quote.</p>`
       : out
         ? `<p class="note">This one is sold out. <a href="#/custom?item=${encodeURIComponent(p.name)}">Ask about a custom print</a>.</p>`
         : `<form id="buy">
+            ${packOpts}
             ${colorOpts}
             <div class="buy-row">
               <div class="qty" aria-label="Quantity">
@@ -226,7 +242,7 @@
         <div>
           <p class="cat muted">${esc(p.category)}</p>
           <h1>${esc(p.name)}</h1>
-          <div class="price" id="price">${esc(priceText(p))}</div>
+          <div class="price" id="price">${esc(hasPacks(p) && hasPrice(p) ? money(p.packs[0].price) : priceText(p))}</div>
           <p>${esc(p.description)}</p>
           <div class="meta">
             ${p.printTime ? `<span>Print time: ${esc(p.printTime)}</span>` : ""}
@@ -256,7 +272,7 @@
           <div class="thumb">${photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="opts">${[c && c.label, m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
+            <div class="opts">${[packById(p, l.pack)?.label, c && c.label, m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
           </div>
           <div class="right">
             <div class="price">${money(unitPrice(l) * l.qty)}</div>
@@ -311,7 +327,7 @@
         </form>
         <aside class="summary">
           <h3>Your order</h3>
-          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)} × ${l.qty}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
+          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
           <div class="mini-item"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
           <div class="mini-item total"><span>Total</span><span>${money(sub + ship)}</span></div>
         </aside>
@@ -492,7 +508,7 @@
       const refresh = () => {
         const mat = form.material?.value;
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
-        price.textContent = money(p.price + extra);
+        price.textContent = hasPacks(p) ? money(packById(p, form.pack?.value).price) : money(p.price + extra);
       };
       form.addEventListener("change", refresh);
       form.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
@@ -505,6 +521,7 @@
           id: p.id,
           color: p.options && form.color ? form.color.value : "",
           material: p.options && form.material ? form.material.value : "",
+          pack: hasPacks(p) && form.pack ? form.pack.value : "",
           qty: Math.max(1, parseInt(qty.value) || 1),
         });
       });
@@ -537,7 +554,7 @@
           customer: { name: data.name, email: data.email, address: data.address, city: data.city, zip: data.zip, notes: data.notes },
           items: cart.map((l) => {
             const p = byId(l.id);
-            return { product: p.name, color: colorById(l.color)?.label || "", material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
+            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: colorById(l.color)?.label || "", material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
           }),
           subtotal: sub,
           shipping: shippingFor(sub),
