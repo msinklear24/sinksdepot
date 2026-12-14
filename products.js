@@ -38,7 +38,7 @@ window.PRODUCTS = [
     images: ["images/pepsafe-350-closed.jpg", "images/pepsafe-350-lid.jpg", "images/pepsafe-350-side.jpg", "images/pepsafe-350-inside.jpg"],
     featured: true, options: false, stock: null },
   { id: "pepsafe-400", name: "400 Count PepSafe Case", number: "", price: null, category: "Custom Cases",
-    description: "400 count PepSafe with four pull-out vial drawers, a carry handle, and The Peppi Coven art on the door.",
+    description: "400-3mL vials: four 100 count 3mL drawers, a carry handle, and The Peppi Coven art on the door.",
     images: ["images/pepsafe-400-front.jpg", "images/pepsafe-400-angle.jpg", "images/pepsafe-400-open.jpg"],
     featured: false, options: false, stock: null },
   { id: "box-1-vial", name: "1-Vial Box", number: "", price: 5, category: "Standard Boxes",
