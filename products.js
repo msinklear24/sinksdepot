@@ -173,4 +173,12 @@ window.PRODUCTS = [
     description: "Color-coded or custom-art caps, bagged and labeled. Sold in 50 × 10 mL or 20 × BAC bags.",
     images: ["images/vial-caps-bagged.jpg", "images/vial-caps-custom-art.jpg"],
     featured: true, options: false, stock: null },
+  { id: "hype-chain-cardinals", name: "Cardinals Hype Chain", number: "", price: null, category: "Hype Chains",
+    description: "Oversized 3D-printed hype chain in navy and red links with a full-color St. Louis Cardinals pendant. Made to order — ask about your team.",
+    images: ["images/hype-chain-cardinals.jpg"],
+    featured: false, options: false, stock: null },
+  { id: "hype-chain-mizzou", name: "Mizzou Tigers Hype Chain", number: "", price: null, category: "Hype Chains",
+    description: "Oversized 3D-printed hype chain in black and gold links with a Mizzou Tigers M pendant. Made to order — ask about your team.",
+    images: ["images/hype-chain-mizzou.jpg"],
+    featured: false, options: false, stock: null },
 ];

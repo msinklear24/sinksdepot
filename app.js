@@ -174,7 +174,7 @@
   const isPortfolio = (p) => p.category === "Custom Cases";
 
   views.shop = (params) => {
-    const cats = ["Standard Boxes", "Tools", "Custom Cases", "Vial Caps"];
+    const cats = ["Standard Boxes", "Tools", "Custom Cases", "Vial Caps", "Hype Chains"];
     const active = params.get("cat") || "All";
     const q = (params.get("q") || "").toLowerCase();
     const sort = params.get("sort") || "featured";
