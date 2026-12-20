@@ -181,4 +181,12 @@ window.PRODUCTS = [
     description: "Oversized 3D-printed hype chain in black and gold links with a Mizzou Tigers M pendant. Made to order — ask about your team.",
     images: ["images/hype-chain-mizzou.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-ravens-trrrap", name: "Ravens \"Trrrap\" LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Multi-color 3D-printed LED lightbox with a Ravens-style \"Trrrap\" design in purple, gold, white and black. Lights up from behind for a glowing sign effect. Made to order — ask about your own design.",
+    images: ["images/lightbox-ravens-lit.jpg", "images/lightbox-ravens-off.jpg"],
+    featured: false, options: false, stock: null },
+  { id: "lightbox-walton", name: "Walton LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Graffiti-style name lightbox with a crown, 3D-printed in layered colors. Backlit LEDs make the letters glow orange and gold. Made to order — send us your name or logo.",
+    images: ["images/lightbox-walton-lit.jpg", "images/lightbox-walton-off.jpg"],
+    featured: false, options: false, stock: null },
 ];
