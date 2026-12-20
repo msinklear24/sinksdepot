@@ -189,4 +189,9 @@ window.PRODUCTS = [
     description: "Graffiti-style name lightbox with a crown, 3D-printed in layered colors. Backlit LEDs make the letters glow orange and gold. Made to order — send us your name or logo.",
     images: ["images/lightbox-walton-lit.jpg", "images/lightbox-walton-off.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-kpop-demon-hunters", name: "KPop Demon Hunters LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Multi-color 3D-printed LED lightbox with chibi-style KPop Demon Hunters fan art and a glowing title block. Backlit LEDs light up the whole scene. Made to order — ask about your own design.",
+    video: "images/lightbox-kpop-demon-hunters.mp4",
+    images: ["images/lightbox-kpop-demon-hunters.jpg"],
+    featured: false, options: false, stock: null },
 ];
