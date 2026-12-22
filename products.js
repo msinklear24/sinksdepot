@@ -75,6 +75,17 @@ window.PRODUCTS = [
     featured: false, options: true, stock: null },
   { id: "bac-water-25", name: "25 Count Bac Water Case", number: "", price: 40, category: "Standard Boxes",
     description: "Latching case with a 25-slot insert for 30 mL bac water bottles. No lid artwork. Pick your color. Bottles not included.",
+    colors: [
+      { id: "dark-shimmer", label: "Dark Shimmer", hex: "#2f3f6b" }, // the color in the photos
+      { id: "red", label: "Red", hex: "#c8102e" },
+      { id: "pink", label: "Pink", hex: "#e0307a" },
+      { id: "purple", label: "Purple", hex: "#6a2cb8" },
+      { id: "blue", label: "Blue", hex: "#1f5fd6" },
+      { id: "teal", label: "Teal", hex: "#3ec6c6" },
+      { id: "green", label: "Green", hex: "#2fa84f" },
+      { id: "mint", label: "Mint", hex: "#9fd8b0" },
+      { id: "black", label: "Black", hex: "#1c1c1c" },
+    ],
     images: ["images/bac-water-25-open.jpg", "images/bac-water-25-closed.jpg"],
     featured: false, options: true, stock: null },
   { id: "gold-shatter-case", name: "Gold Shatter Case", number: "01", price: null, category: "Custom Cases",
