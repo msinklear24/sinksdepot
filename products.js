@@ -21,7 +21,7 @@ window.PRODUCTS = [
     description: "Threaded pods for single vials.",
     images: ["images/vial-pods-1.jpg"],
     featured: false, options: false, stock: null },
-  { id: "pink-gluta-10", name: "Pink Gluta 10ct Case", number: "", price: null, category: "Custom Cases",
+  { id: "pink-gluta-10", name: "Pink Gluta 10ct Case", number: "", price: 20, category: "Standard Boxes",
     description: "Pink latching case with a starburst lid, hot pink latches and a matching 10-slot insert for gluta vials. Vials not included.",
     images: ["images/pink-gluta-10-closed.jpg", "images/pink-gluta-10-open.jpg"],
     featured: false, options: false, stock: null },
