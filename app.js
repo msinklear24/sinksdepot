@@ -109,8 +109,8 @@
     return `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(p.name)} placeholder" style="background:${PALETTE[3]}"><rect x="80" y="80" width="140" height="140" rx="12" fill="${PALETTE[0]}" stroke="${PALETTE[2]}" stroke-width="4"/></svg>`;
   }
 
-  // Silent looping product video (muted so it can autoplay on phones)
-  const videoShot = (src) => `<figure class="shot"><video src="${esc(src)}" autoplay muted loop playsinline controls preload="metadata"></video></figure>`;
+  // Silent looping product video (muted so it can autoplay on phones). Click it for full screen with controls.
+  const videoShot = (src) => `<figure class="shot"><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata" tabindex="0" role="button" aria-label="Open video full screen"></video></figure>`;
 
   const stockBadge = (p) => {
     if (p.stock === null || p.stock === undefined) return "";
@@ -460,7 +460,9 @@
     bind(name, params);
   }
 
-  // Full-size photo overlay. Swipe left/right (or use the arrows / arrow keys) to see the
+  const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
+
+  // Full-size photo and video overlay. Swipe left/right (or use the arrows / arrow keys) to see the
   // case's other photos. Tap outside the photo, the × button, or press Esc to close.
   function openLightbox(srcs, start, alt, link) {
     let i = start || 0;
@@ -471,6 +473,7 @@
     box.setAttribute("aria-modal", "true");
     box.innerHTML = `<button class="lightbox-close" aria-label="Close photo">×</button>
       <img alt="${esc(alt)}" draggable="false" />
+      <video muted loop playsinline controls hidden aria-label="${esc(alt)} video"></video>
       ${many ? `<button class="lightbox-nav prev" aria-label="Previous photo">‹</button>
       <button class="lightbox-nav next" aria-label="Next photo">›</button>
       <div class="lightbox-dots">${srcs.map(() => "<span></span>").join("")}</div>` : ""}
@@ -478,23 +481,41 @@
     const img = box.querySelector("img");
     // Tell the CSS each photo's shape so it can fill the screen whatever the file's pixel size
     img.addEventListener("load", () => box.style.setProperty("--ratio", img.naturalWidth / img.naturalHeight));
+    const vid = box.querySelector("video");
+    vid.muted = true;
+    vid.addEventListener("loadedmetadata", () => box.style.setProperty("--ratio", vid.videoWidth / vid.videoHeight));
+    const linkBtn = box.querySelector(".lightbox-link");
     const dots = box.querySelectorAll(".lightbox-dots span");
     const show = (n) => {
       i = (n + srcs.length) % srcs.length;
-      img.src = srcs[i];
+      const isVid = isVideo(srcs[i]);
+      img.hidden = isVid;
+      vid.hidden = !isVid;
+      if (linkBtn) linkBtn.hidden = isVid; // keeps the video controls clear
+      if (isVid) {
+        vid.src = srcs[i];
+        vid.play().catch(() => {}); // if the browser blocks autoplay, the play button is there
+      } else {
+        vid.pause();
+        img.src = srcs[i];
+        if (img.complete && img.naturalWidth) box.style.setProperty("--ratio", img.naturalWidth / img.naturalHeight);
+      }
       dots.forEach((d, k) => d.classList.toggle("on", k === i));
       // Preload the neighbours so swiping feels instant
-      if (many) [i + 1, i - 1].forEach((k) => { new Image().src = srcs[(k + srcs.length) % srcs.length]; });
+      if (many) [i + 1, i - 1].forEach((k) => {
+        const next = srcs[(k + srcs.length) % srcs.length];
+        if (!isVideo(next)) new Image().src = next;
+      });
     };
     const onKey = (e) => {
       if (e.key === "Escape") close();
       else if (many && e.key === "ArrowRight") show(i + 1);
       else if (many && e.key === "ArrowLeft") show(i - 1);
     };
-    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; };
+    const close = () => { vid.pause(); box.remove(); document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; };
     box.addEventListener("click", (e) => {
       if (e.target.closest(".lightbox-nav")) { show(i + (e.target.closest(".next") ? 1 : -1)); return; }
-      if (e.target.tagName !== "IMG") close();
+      if (e.target !== img && e.target !== vid) close();
     });
     // Swipe: a mostly-sideways drag of 40px or more changes the photo
     let x0 = null, y0 = 0;
@@ -513,18 +534,26 @@
     box.querySelector(".lightbox-close").focus();
   }
 
-  // Clicking any product photo, on any page, opens it full screen. Tapping a card's name or price
-  // still goes to the product page, and so does the "View" button under a photo opened from a card.
+  // Clicking any product photo or video, on any page, opens it full screen. Tapping a card's name or
+  // price still goes to the product page, and so does the "View" button under a photo opened from a card.
+  function openFrom(el) {
+    const src = el.getAttribute("src");
+    const card = el.closest("a.card");
+    const p = (card && byId(card.getAttribute("href").split("/").pop())) || P.find((x) => x.video === src || (x.images || []).includes(src));
+    const all = p ? [p.video, ...(p.images || [])].filter(Boolean) : [];
+    const srcs = all.includes(src) ? all : [src];
+    openLightbox(srcs, srcs.indexOf(src), p ? p.name : el.alt || "", card ? { href: card.getAttribute("href"), name: p ? p.name : "product" } : null);
+  }
   main.addEventListener("click", (e) => {
-    const img = e.target.closest(".card-img img, .shot img, .thumb img");
-    if (!img) return;
+    const el = e.target.closest(".card-img img, .shot img, .shot video, .thumb img");
+    if (!el) return;
     e.preventDefault();
-    const src = img.getAttribute("src");
-    const card = img.closest("a.card");
-    const id = card ? card.getAttribute("href").split("/").pop() : "";
-    const p = byId(id) || P.find((x) => (x.images || []).includes(src));
-    const srcs = p && (p.images || []).includes(src) ? p.images : [src];
-    openLightbox(srcs, srcs.indexOf(src), img.alt, card ? { href: card.getAttribute("href"), name: p ? p.name : "product" } : null);
+    openFrom(el);
+  });
+  main.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches(".shot video")) return;
+    e.preventDefault();
+    openFrom(e.target);
   });
 
   // ---------- Event binding per view ----------
