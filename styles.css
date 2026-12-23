@@ -251,6 +251,8 @@ summary { cursor: pointer; font-weight: 600; }
 .lightbox-dots { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
 .lightbox-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); }
 .lightbox-dots span.on { background: #fff; }
+.lightbox-link { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%) !important; max-width: calc(100% - 32px); text-align: center; }
+.card-img img, .shot img, .cart-item .thumb img { cursor: zoom-in; }
 
 /* ---- Livelier look: brighter accents, bold outlines, playful shadows ---- */
 :root { --pop-pink: #ff4f9a; --pop-teal: #3ec6c6; }

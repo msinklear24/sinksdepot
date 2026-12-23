@@ -430,7 +430,7 @@
       <section class="portfolio-intro">
         <p class="page-kicker">Portfolio</p>
         <h1 class="page-title">Custom prints</h1>
-        <p class="muted">Lid art, logos and brand designs we've printed for customers. Every piece is built to spec, with your logo, colors and insert layout. Tap any case to see more photos and request a quote.</p>
+        <p class="muted">Lid art, logos and brand designs we've printed for customers. Every piece is built to spec, with your logo, colors and insert layout. Tap a photo to see it full screen, or tap the name to request a quote.</p>
         <a class="btn" href="#/custom">Start a custom order</a>
       </section>
       <div class="grid">${items.map((p) => productCard(p, "Request Your Own Custom")).join("")}</div>`;
@@ -462,7 +462,7 @@
 
   // Full-size photo overlay. Swipe left/right (or use the arrows / arrow keys) to see the
   // case's other photos. Tap outside the photo, the × button, or press Esc to close.
-  function openLightbox(srcs, start, alt) {
+  function openLightbox(srcs, start, alt, link) {
     let i = start || 0;
     const many = srcs.length > 1;
     const box = document.createElement("div");
@@ -473,7 +473,8 @@
       <img alt="${esc(alt)}" draggable="false" />
       ${many ? `<button class="lightbox-nav prev" aria-label="Previous photo">‹</button>
       <button class="lightbox-nav next" aria-label="Next photo">›</button>
-      <div class="lightbox-dots">${srcs.map(() => "<span></span>").join("")}</div>` : ""}`;
+      <div class="lightbox-dots">${srcs.map(() => "<span></span>").join("")}</div>` : ""}
+      ${link ? `<a class="btn lightbox-link" href="${esc(link.href)}">View ${esc(link.name)}</a>` : ""}`;
     const img = box.querySelector("img");
     // Tell the CSS each photo's shape so it can fill the screen whatever the file's pixel size
     img.addEventListener("load", () => box.style.setProperty("--ratio", img.naturalWidth / img.naturalHeight));
@@ -490,7 +491,7 @@
       else if (many && e.key === "ArrowRight") show(i + 1);
       else if (many && e.key === "ArrowLeft") show(i - 1);
     };
-    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close); document.body.style.overflow = ""; };
     box.addEventListener("click", (e) => {
       if (e.target.closest(".lightbox-nav")) { show(i + (e.target.closest(".next") ? 1 : -1)); return; }
       if (e.target.tagName !== "IMG") close();
@@ -505,28 +506,29 @@
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); show(i + (dx < 0 ? 1 : -1)); }
     });
     document.addEventListener("keydown", onKey);
+    window.addEventListener("hashchange", close);
     document.body.style.overflow = "hidden";
     document.body.appendChild(box);
     show(i);
     box.querySelector(".lightbox-close").focus();
   }
 
+  // Clicking any product photo, on any page, opens it full screen. Tapping a card's name or price
+  // still goes to the product page, and so does the "View" button under a photo opened from a card.
+  main.addEventListener("click", (e) => {
+    const img = e.target.closest(".card-img img, .shot img, .thumb img");
+    if (!img) return;
+    e.preventDefault();
+    const src = img.getAttribute("src");
+    const card = img.closest("a.card");
+    const id = card ? card.getAttribute("href").split("/").pop() : "";
+    const p = byId(id) || P.find((x) => (x.images || []).includes(src));
+    const srcs = p && (p.images || []).includes(src) ? p.images : [src];
+    openLightbox(srcs, srcs.indexOf(src), img.alt, card ? { href: card.getAttribute("href"), name: p ? p.name : "product" } : null);
+  });
+
   // ---------- Event binding per view ----------
   function bind(name, params) {
-    if (name === "portfolio") {
-      // Tapping a portfolio photo opens it full size instead of going to the product page
-      document.querySelectorAll("#main .card-img img").forEach((img) => {
-        img.style.cursor = "zoom-in";
-        img.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const id = (img.closest("a.card")?.getAttribute("href") || "").split("/").pop();
-          const p = byId(id);
-          const srcs = p && p.images && p.images.length ? p.images : [img.getAttribute("src")];
-          openLightbox(srcs, Math.max(0, srcs.indexOf(img.getAttribute("src"))), img.alt);
-        });
-      });
-    }
     if (name === "shop") {
       const search = $("#search");
       const sort = $("#sort");
