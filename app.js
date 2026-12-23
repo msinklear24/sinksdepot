@@ -475,6 +475,8 @@
       <button class="lightbox-nav next" aria-label="Next photo">›</button>
       <div class="lightbox-dots">${srcs.map(() => "<span></span>").join("")}</div>` : ""}`;
     const img = box.querySelector("img");
+    // Tell the CSS each photo's shape so it can fill the screen whatever the file's pixel size
+    img.addEventListener("load", () => box.style.setProperty("--ratio", img.naturalWidth / img.naturalHeight));
     const dots = box.querySelectorAll(".lightbox-dots span");
     const show = (n) => {
       i = (n + srcs.length) % srcs.length;
