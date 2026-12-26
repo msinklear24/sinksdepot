@@ -13,7 +13,7 @@ window.SHOP = {
 
   // Optional: a free Formspree form endpoint (https://formspree.io) so orders
   // arrive in your inbox without opening the customer's mail app.
-  formEndpoint: "",
+  formEndpoint: "https://formspree.io/f/xjyrjrly",
 
   shipping: {
     flatRate: 12.0,

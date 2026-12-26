@@ -356,8 +356,9 @@
             <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
           </div>
           <div class="field"><label for="f-addr">Street address</label><input id="f-addr" name="address" autocomplete="street-address" required /></div>
+          <div class="field"><label for="f-city">City</label><input id="f-city" name="city" autocomplete="address-level2" required /></div>
           <div class="grid-2">
-            <div class="field"><label for="f-city">City</label><input id="f-city" name="city" autocomplete="address-level2" required /></div>
+            <div class="field"><label for="f-state">State</label><input id="f-state" name="state" autocomplete="address-level1" required /></div>
             <div class="field"><label for="f-zip">Postcode / ZIP</label><input id="f-zip" name="zip" autocomplete="postal-code" required /></div>
           </div>
           <div class="field"><label for="f-notes">Notes for us (optional)</label><textarea id="f-notes" name="notes" rows="3"></textarea></div>
@@ -660,7 +661,7 @@
         if (data._gotcha) return; // honeypot: a bot filled the hidden field
         const sub = cartSubtotal();
         const order = {
-          customer: { name: data.name, email: data.email, address: data.address, city: data.city, zip: data.zip, notes: data.notes },
+          customer: { name: data.name, email: data.email, address: data.address, city: data.city, state: data.state, zip: data.zip, notes: data.notes },
           items: cart.map((l) => {
             const p = byId(l.id);
             return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: lineColorLabel(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
@@ -671,10 +672,12 @@
         order.total = order.subtotal + order.shipping;
         const text = [
           `New order from ${data.name} <${data.email}>`,
-          `Address: ${data.address}, ${data.city} ${data.zip}`,
+          `Address: ${data.address}, ${data.city}, ${data.state} ${data.zip}`,
           "",
           ...order.items.map((i) => `- ${i.product} ${i.color ? "/ " + i.color : ""} ${i.material ? "/ " + i.material : ""} x${i.qty} @ ${money(i.unitPrice)}`),
           "",
+          `Subtotal: ${money(order.subtotal)}`,
+          `Shipping: ${order.shipping === 0 ? "Free" : money(order.shipping)}`,
           `Total: ${money(order.total)}`,
           data.notes ? `\nNotes: ${data.notes}` : "",
         ].join("\n");
@@ -732,7 +735,7 @@
         const res = await fetch(S.formEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ _subject: subject, ...data }),
+          body: JSON.stringify({ _subject: subject, email: data.email || data.customer?.email, message: text }),
         });
         if (!res.ok) throw new Error(res.status);
         onDone();
