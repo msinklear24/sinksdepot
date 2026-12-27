@@ -26,6 +26,14 @@
     l.names.forEach((n) => counts.set(n, (counts.get(n) || 0) + 1));
     return (counts.size > 1 ? "Names: " : "Name: ") + [...counts].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(", ");
   };
+  // Two-color products (syringe clips): clip color and text color, chosen separately.
+  const clipColor = (p, id) => p.clipColors.find((c) => c.id === id);
+  const clipText = (l) => {
+    const p = byId(l.id);
+    if (!p?.clipColors) return "";
+    const pick = (k) => (clipColor(p, l[k]) || clipColor(p, p.clipDefaults[k])).label;
+    return `${pick("clip")} clip, ${pick("text")} text`;
+  };
   const lineColorLabel = (l) => {
     if (l.color === "mix") return `Mix: ${mixText(l.mix)}`;
     const c = l.color ? colorById(l.color) : null;
@@ -87,7 +95,7 @@
   }
 
   function addToCart(line) {
-    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : "", ...(line.names ? [JSON.stringify(line.names)] : [])].join("|");
+    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : "", ...(line.names ? [JSON.stringify(line.names)] : []), ...(line.clip ? [line.clip, line.text] : [])].join("|");
     const p = byId(line.id);
     const existing = cart.find((l) => l.key === key);
     const max = p.stock ?? 99;
@@ -265,6 +273,21 @@
             </label>`).join("")}
         </div>
       </fieldset>` : "";
+    const clipPicker = (k, title) => `
+      <fieldset class="option-group">
+        <legend>${title}: <span id="${k}-name">${esc(clipColor(p, p.clipDefaults[k]).label)}</span></legend>
+        <div class="swatches">
+          ${p.clipColors.map((c) => `
+            <label class="swatch" title="${esc(c.label)}">
+              <input type="radio" name="${k}" value="${esc(c.id)}" ${c.id === p.clipDefaults[k] ? "checked" : ""} aria-label="${title}: ${esc(c.label)}" />
+              <span style="background:${esc(c.hex)}"></span>
+            </label>`).join("")}
+        </div>
+      </fieldset>`;
+    const clipOpts = p.clipColors && !quoteOnly ? `
+      ${clipPicker("clip", "Clip color")}
+      ${clipPicker("text", "Text color")}
+      <div class="clip-preview"><span id="clip-preview"></span><span class="small" id="clip-note"></span></div>` : "";
     const nameOpts = p.nameOnLabel && !quoteOnly ? `
       <fieldset class="option-group">
         <legend id="names-legend">Name on label</legend>
@@ -280,6 +303,7 @@
         : `<form id="buy">
             ${packOpts}
             ${colorOpts}
+            ${clipOpts}
             ${nameOpts}
             <div class="buy-row">
               <div class="qty" aria-label="Quantity">
@@ -327,7 +351,7 @@
           <div class="thumb">${l.color === "mix" && p.mixImage ? `<img src="${esc(p.mixImage)}" alt="${esc(p.name + " mixed colors")}" loading="lazy" />` : c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label, namesText(l)].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
+            <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label, clipText(l), namesText(l)].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
           </div>
           <div class="right">
             <div class="price">${money(unitPrice(l) * l.qty)}</div>
@@ -383,7 +407,7 @@
         </form>
         <aside class="summary">
           <h3>Your order</h3>
-          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}${l.names ? `<br><small class="muted">${esc(namesText(l))}</small>` : ""}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
+          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}${l.names ? `<br><small class="muted">${esc([clipText(l), namesText(l)].filter(Boolean).join(" · "))}</small>` : ""}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
           <div class="mini-item"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
           <div class="mini-item total"><span>Total</span><span>${money(sub + ship)}</span></div>
         </aside>
@@ -617,10 +641,25 @@
         grid.innerHTML = Array.from({ length: boxes }, (_, i) =>
           `<input type="text" data-name="${i}" maxlength="${p.nameOnLabel.max}" value="${esc(typed[i])}" placeholder="${boxes > 1 ? `Clip ${i + 1}` : "e.g. BPC-157"}" aria-label="${boxes > 1 ? `Name on clip ${i + 1}` : "Name on label"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />`).join("");
       };
+      // Little sample clip in the picked colors, showing the first name typed so far
+      const drawClip = () => {
+        const box = $("#clip-preview");
+        if (!box) return;
+        const clip = clipColor(p, form.clip.value), text = clipColor(p, form.text.value);
+        const same = clip.id === text.id;
+        $("#clip-name").textContent = clip.label;
+        $("#text-name").textContent = text.label;
+        box.textContent = (typed.find((n) => n && n.trim()) || "BPC-157").trim();
+        box.style.background = clip.hex;
+        box.style.color = text.hex;
+        $("#clip-note").textContent = same ? "Pick two different colors so the name shows." : "Color preview. Printed shades can vary a little.";
+      };
       drawNames();
+      drawClip();
       const refresh = () => {
         form.querySelectorAll("[data-name]").forEach((i) => { typed[i.dataset.name] = i.value; });
         drawNames();
+        drawClip();
         const mat = form.material?.value;
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
         const cn = $("#color-name");
@@ -658,6 +697,11 @@
             return;
           }
         }
+        if (p.clipColors && form.clip.value === form.text.value) {
+          toast("Pick two different colors for the clip and the text");
+          form.querySelector('[name="text"]:checked').focus();
+          return;
+        }
         let names;
         if (p.nameOnLabel) {
           const boxes = [...form.querySelectorAll("[data-name]")];
@@ -674,6 +718,8 @@
         addToCart({
           id: p.id,
           names,
+          clip: p.clipColors ? form.clip.value : undefined,
+          text: p.clipColors ? form.text.value : undefined,
           mix: isMix ? readMix().mix : undefined,
           color: p.options && form.color ? form.color.value : "",
           material: p.options && form.material ? form.material.value : "",
@@ -710,7 +756,7 @@
           customer: { name: data.name, email: data.email, address: data.address, city: data.city, state: data.state, zip: data.zip, notes: data.notes },
           items: cart.map((l) => {
             const p = byId(l.id);
-            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: lineColorLabel(l), names: namesText(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
+            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: clipText(l) || lineColorLabel(l), names: namesText(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
           }),
           subtotal: sub,
           shipping: shippingFor(sub),

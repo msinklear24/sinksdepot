@@ -18,11 +18,27 @@ window.PRODUCTS = [
     images: ["images/tide-roller-2.jpg"],
     featured: false, options: false, stock: null },
   { id: "syringe-label-clips", name: "Syringe Label Clips", number: "", price: 1, category: "Tools",
-    description: "Snap-on name clips for 1 mL syringes, so you can tell them apart at a glance. Pink with black lettering, and you choose the name on every clip. Syringes not included.",
+    description: "Snap-on name clips for 1 mL syringes, so you can tell them apart at a glance. Pick your clip color, your text color and the name on every clip. Syringes not included.",
     packs: [
       { id: "1", label: "Single", price: 1 },
       { id: "10", label: "10 pack", price: 8 },
     ],
+    // Offered for both the clip and the text. clipDefaults is what's picked when the page opens.
+    clipColors: [
+      { id: "pink", label: "Pink", hex: "#e8639b" },
+      { id: "light-pink", label: "Light Pink", hex: "#f8bfd4" },
+      { id: "red", label: "Red", hex: "#c8102e" },
+      { id: "orange", label: "Orange", hex: "#f0702a" },
+      { id: "yellow", label: "Yellow", hex: "#ffe01b" },
+      { id: "gold", label: "Gold", hex: "#c9a227" },
+      { id: "green", label: "Green", hex: "#2fa84f" },
+      { id: "cyan", label: "Cyan", hex: "#19b5d8" },
+      { id: "lavender", label: "Lavender", hex: "#b9a3e3" },
+      { id: "purple", label: "Purple", hex: "#6a2cb8" },
+      { id: "gray", label: "Gray", hex: "#8a8d90" },
+      { id: "black", label: "Black", hex: "#1c1c1c" },
+    ],
+    clipDefaults: { clip: "pink", text: "black" },
     nameOnLabel: { max: 12 }, // customer types a name for each clip in the pack (max = characters per name)
     images: ["images/syringe-label-clips.jpg"],
     featured: false, options: false, stock: null },
