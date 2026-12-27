@@ -252,4 +252,8 @@ window.PRODUCTS = [
     description: "The first LED lightbox we ever made. Multi-color 3D-printed \"THINK!\" meme design in red, white and black, with a holographic finish that sparkles when the light is off. Bright white LEDs light it up from behind. Made to order — ask about your own design.",
     images: ["images/lightbox-think-lit.jpg", "images/lightbox-think-off.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-clay-cardinals", name: "\"Clay\" Cardinals LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Personalized St. Louis Cardinals-style name lightbox with two birds on a bat, 3D-printed in red, navy, yellow and white. Backlit LEDs make the name and outline glow. Made to order — send us your name.",
+    images: ["images/lightbox-clay-cardinals-lit.jpg", "images/lightbox-clay-cardinals-off.jpg"],
+    featured: false, options: false, stock: null },
 ];
