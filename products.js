@@ -10,6 +10,8 @@
 //  stock     number available, or null for made-to-order
 // ============================================================
 const CASE_OPTIONS = true;
+// The shop-wide case colors (config.js) with one moved to the front, so a case opens on the color in its photo.
+const colorsStartingWith = (id) => [...window.SHOP.colors].sort((a, b) => (b.id === id) - (a.id === id));
 
 window.PRODUCTS = [
   { id: "tide-roller", name: "Tide Roller", number: "", price: 65, category: "Tools",
@@ -52,13 +54,15 @@ window.PRODUCTS = [
     images: ["images/vial-pods-1.jpg"],
     featured: false, options: false, stock: null },
   { id: "prefilled-syringe-case", name: "Prefilled Syringe Case", number: "", price: 10, category: "Standard Boxes",
-    description: "Slim rainbow latching case that holds eight prefilled 1 mL insulin syringes, four in the lid and four in the base, with room for the plungers fully extended. Syringes not included.",
+    description: "Slim latching case that holds eight prefilled 1 mL insulin syringes, four in the lid and four in the base, with room for the plungers fully extended. Shown in rainbow. Pick your color. Syringes not included.",
     images: ["images/prefilled-syringe-case-closed.jpg", "images/prefilled-syringe-case-open.jpg"],
-    featured: false, options: false, stock: null },
+    colors: colorsStartingWith("rainbow"),
+    featured: false, options: true, stock: null },
   { id: "pink-gluta-10", name: "Pink Gluta 10ct Case", number: "", price: 20, category: "Standard Boxes",
-    description: "Pink latching case with a starburst lid, hot pink latches and a matching 10-slot insert for gluta vials. Vials not included.",
+    description: "Latching case with a starburst lid and a matching 10-slot insert for gluta vials. Shown in pink with hot pink latches. Pick your color. Vials not included.",
     images: ["images/pink-gluta-10-closed.jpg", "images/pink-gluta-10-open.jpg"],
-    featured: false, options: false, stock: null },
+    colors: colorsStartingWith("pink"),
+    featured: false, options: true, stock: null },
   { id: "pep-up-peptides", name: "Pep Up Peptides", number: "", price: null, category: "Custom Cases",
     description: "Custom logo lid with pink latches and a pink vial insert. Shown in several sizes.",
     images: ["images/pep-up-peptides-1.jpg", "images/pep-up-peptides-2.jpg", "images/pep-up-peptides-3.jpg", "images/pep-up-peptides-4.jpg"],
@@ -115,14 +119,7 @@ window.PRODUCTS = [
     description: "Latching case with a 25-slot insert for 30 mL bac water bottles. No lid artwork. Pick your color. Bottles not included.",
     colors: [
       { id: "dark-shimmer", label: "Dark Shimmer", hex: "#2f3f6b" }, // the color in the photos
-      { id: "red", label: "Red", hex: "#c8102e" },
-      { id: "pink", label: "Pink", hex: "#e0307a" },
-      { id: "purple", label: "Purple", hex: "#6a2cb8" },
-      { id: "blue", label: "Blue", hex: "#1f5fd6" },
-      { id: "teal", label: "Teal", hex: "#3ec6c6" },
-      { id: "green", label: "Green", hex: "#2fa84f" },
-      { id: "mint", label: "Mint", hex: "#9fd8b0" },
-      { id: "black", label: "Black", hex: "#1c1c1c" },
+      ...window.SHOP.colors,
     ],
     images: ["images/bac-water-25-open.jpg", "images/bac-water-25-closed.jpg"],
     featured: false, options: true, stock: null },
