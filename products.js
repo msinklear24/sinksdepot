@@ -242,7 +242,7 @@ window.PRODUCTS = [
   { id: "lightbox-kpop-demon-hunters", name: "KPop Demon Hunters LED Lightbox", number: "", price: null, category: "LED Lightboxes",
     description: "Multi-color 3D-printed LED lightbox with chibi-style KPop Demon Hunters fan art and a glowing title block. Backlit LEDs light up the whole scene. Made to order — ask about your own design.",
     video: "images/lightbox-kpop-demon-hunters.mp4",
-    images: ["images/lightbox-kpop-demon-hunters.jpg"],
+    images: ["images/lightbox-kpop-demon-hunters-lit.jpg", "images/lightbox-kpop-demon-hunters.jpg"],
     featured: false, options: false, stock: null },
   { id: "lightbox-thriller", name: "Thriller LED Lightbox", number: "", price: null, category: "LED Lightboxes",
     description: "Multi-color 3D-printed LED lightbox with a zombie-style \"Thriller\" design in green, red, yellow and black. Backlit LEDs give it an eerie glow. Made to order — ask about your own design.",
