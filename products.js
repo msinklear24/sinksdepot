@@ -35,6 +35,7 @@ window.PRODUCTS = [
       { id: "cyan", label: "Cyan", hex: "#19b5d8" },
       { id: "lavender", label: "Lavender", hex: "#b9a3e3" },
       { id: "purple", label: "Purple", hex: "#6a2cb8" },
+      { id: "white", label: "White", hex: "#ffffff" },
       { id: "gray", label: "Gray", hex: "#8a8d90" },
       { id: "black", label: "Black", hex: "#1c1c1c" },
     ],
