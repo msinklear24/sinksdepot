@@ -17,6 +17,15 @@ window.PRODUCTS = [
     video: "images/tide-roller.mp4",
     images: ["images/tide-roller-2.jpg"],
     featured: false, options: false, stock: null },
+  { id: "syringe-label-clips", name: "Syringe Label Clips", number: "", price: 1, category: "Tools",
+    description: "Snap-on name clips for 1 mL syringes, so you can tell them apart at a glance. Pink with black lettering, and you choose the name on every clip. Syringes not included.",
+    packs: [
+      { id: "1", label: "Single", price: 1 },
+      { id: "10", label: "10 pack", price: 8 },
+    ],
+    nameOnLabel: { max: 12 }, // customer types a name for each clip in the pack (max = characters per name)
+    images: ["images/syringe-label-clips.jpg"],
+    featured: false, options: false, stock: null },
   { id: "psa-slabs-10", name: "PSA Graded Slabs 10ct Case", number: "", price: null, category: "Custom Cases",
     description: "We don't just do peptide cases. This one holds 10 PSA graded card slabs, each in its own slot, with red latches and custom Life Wide Open art on the lid. Slabs not included.",
     images: ["images/psa-slabs-10-closed.jpg", "images/psa-slabs-10-open.jpg"],

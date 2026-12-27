@@ -19,6 +19,13 @@
   const packCount = (p, packId) => parseInt(packById(p, packId)?.id, 10) || 0;
   const mixText = (mix) => Object.entries(mix || {}).filter(([, n]) => n > 0)
     .map(([id, n]) => `${colorById(id)?.label || id} ×${n}`).join(", ");
+  // Personalized products (e.g. syringe clips): the typed names are stored on the cart line, one per piece.
+  const namesText = (l) => {
+    if (!Array.isArray(l.names) || !l.names.length) return "";
+    const counts = new Map();
+    l.names.forEach((n) => counts.set(n, (counts.get(n) || 0) + 1));
+    return (counts.size > 1 ? "Names: " : "Name: ") + [...counts].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(", ");
+  };
   const lineColorLabel = (l) => {
     if (l.color === "mix") return `Mix: ${mixText(l.mix)}`;
     const c = l.color ? colorById(l.color) : null;
@@ -80,7 +87,7 @@
   }
 
   function addToCart(line) {
-    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : ""].join("|");
+    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : "", ...(line.names ? [JSON.stringify(line.names)] : [])].join("|");
     const p = byId(line.id);
     const existing = cart.find((l) => l.key === key);
     const max = p.stock ?? 99;
@@ -258,6 +265,13 @@
             </label>`).join("")}
         </div>
       </fieldset>` : "";
+    const nameOpts = p.nameOnLabel && !quoteOnly ? `
+      <fieldset class="option-group">
+        <legend id="names-legend">Name on label</legend>
+        <label class="same-name" id="same-name-row" hidden><input type="checkbox" id="same-name" /> <span>Same name on every clip</span></label>
+        <div class="name-grid" id="name-grid"></div>
+        <p class="small">Up to ${p.nameOnLabel.max} characters each. We print it exactly as you type it.</p>
+      </fieldset>` : "";
     const buySection = quoteOnly
       ? `<a class="btn" href="#/custom?item=${encodeURIComponent(p.name)}">Request a quote</a>
          <p class="note">Every case is built to order. Send us your logo, colors and insert needs and we'll reply with a quote.</p>`
@@ -266,6 +280,7 @@
         : `<form id="buy">
             ${packOpts}
             ${colorOpts}
+            ${nameOpts}
             <div class="buy-row">
               <div class="qty" aria-label="Quantity">
                 <button type="button" data-q="-1" aria-label="Decrease">−</button>
@@ -312,7 +327,7 @@
           <div class="thumb">${l.color === "mix" && p.mixImage ? `<img src="${esc(p.mixImage)}" alt="${esc(p.name + " mixed colors")}" loading="lazy" />` : c && c.image ? `<img src="${esc(c.image)}" alt="${esc(p.name + " " + c.label)}" loading="lazy" />` : photo(p)}</div>
           <div>
             <strong>${esc(p.name)}</strong>
-            <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
+            <div class="opts">${[packById(p, l.pack)?.label, lineColorLabel(l), m && m.label, namesText(l)].filter(Boolean).map(esc).join(" · ") || "Standard"}</div>
           </div>
           <div class="right">
             <div class="price">${money(unitPrice(l) * l.qty)}</div>
@@ -368,7 +383,7 @@
         </form>
         <aside class="summary">
           <h3>Your order</h3>
-          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
+          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}${l.names ? `<br><small class="muted">${esc(namesText(l))}</small>` : ""}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
           <div class="mini-item"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
           <div class="mini-item total"><span>Total</span><span>${money(sub + ship)}</span></div>
         </aside>
@@ -588,7 +603,24 @@
         });
         return { mix, sum };
       };
+      // One name box per clip in the pack, or a single box when "same name" is ticked. Typed names survive switching.
+      const typed = [];
+      const nameCount = () => packCount(p, form.pack?.value) || 1;
+      const drawNames = () => {
+        const grid = $("#name-grid");
+        if (!grid) return;
+        const total = nameCount();
+        const boxes = total > 1 && !$("#same-name").checked ? total : 1;
+        $("#same-name-row").hidden = total === 1;
+        $("#names-legend").textContent = total > 1 ? "Names on labels" : "Name on label";
+        if (grid.children.length === boxes) return;
+        grid.innerHTML = Array.from({ length: boxes }, (_, i) =>
+          `<input type="text" data-name="${i}" maxlength="${p.nameOnLabel.max}" value="${esc(typed[i])}" placeholder="${boxes > 1 ? `Clip ${i + 1}` : "e.g. BPC-157"}" aria-label="${boxes > 1 ? `Name on clip ${i + 1}` : "Name on label"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />`).join("");
+      };
+      drawNames();
       const refresh = () => {
+        form.querySelectorAll("[data-name]").forEach((i) => { typed[i.dataset.name] = i.value; });
+        drawNames();
         const mat = form.material?.value;
         const extra = p.options && mat ? matById(mat)?.extra || 0 : 0;
         const cn = $("#color-name");
@@ -626,8 +658,22 @@
             return;
           }
         }
+        let names;
+        if (p.nameOnLabel) {
+          const boxes = [...form.querySelectorAll("[data-name]")];
+          boxes.forEach((i) => i.setAttribute("aria-invalid", i.value.trim() ? "false" : "true"));
+          const blank = boxes.find((i) => !i.value.trim());
+          if (blank) {
+            toast(boxes.length > 1 ? "Enter a name for every clip" : "Enter the name for your label");
+            blank.focus();
+            return;
+          }
+          names = boxes.map((i) => i.value.trim());
+          if (names.length === 1) names = Array(nameCount()).fill(names[0]);
+        }
         addToCart({
           id: p.id,
+          names,
           mix: isMix ? readMix().mix : undefined,
           color: p.options && form.color ? form.color.value : "",
           material: p.options && form.material ? form.material.value : "",
@@ -664,7 +710,7 @@
           customer: { name: data.name, email: data.email, address: data.address, city: data.city, state: data.state, zip: data.zip, notes: data.notes },
           items: cart.map((l) => {
             const p = byId(l.id);
-            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: lineColorLabel(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
+            return { product: p.name + (hasPacks(p) ? ` (${packById(p, l.pack).label})` : ""), color: lineColorLabel(l), names: namesText(l), material: matById(l.material)?.label || "", qty: l.qty, unitPrice: unitPrice(l) };
           }),
           subtotal: sub,
           shipping: shippingFor(sub),
@@ -674,7 +720,7 @@
           `New order from ${data.name} <${data.email}>`,
           `Address: ${data.address}, ${data.city}, ${data.state} ${data.zip}`,
           "",
-          ...order.items.map((i) => `- ${i.product} ${i.color ? "/ " + i.color : ""} ${i.material ? "/ " + i.material : ""} x${i.qty} @ ${money(i.unitPrice)}`),
+          ...order.items.map((i) => `- ${i.product} ${i.color ? "/ " + i.color : ""} ${i.material ? "/ " + i.material : ""} x${i.qty} @ ${money(i.unitPrice)}${i.names ? `\n    ${i.names}` : ""}`),
           "",
           `Subtotal: ${money(order.subtotal)}`,
           `Shipping: ${order.shipping === 0 ? "Free" : money(order.shipping)}`,

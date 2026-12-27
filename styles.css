@@ -313,3 +313,12 @@ body {
 .site-footer p, .site-footer .small, .site-footer a { color: #d8cfc2; }
 .site-footer a:hover { color: var(--yellow); }
 .site-footer strong { color: #fff; }
+
+/* Name-on-label boxes (syringe clips) */
+.name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.name-grid input { width: 100%; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-size: 16px; }
+.name-grid input:only-child { grid-column: 1 / -1; }
+.name-grid input[aria-invalid="true"] { border-color: #c8102e; }
+.same-name { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; }
+.same-name[hidden] { display: none; }
+.same-name input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; }
