@@ -244,4 +244,8 @@ window.PRODUCTS = [
     video: "images/lightbox-kpop-demon-hunters.mp4",
     images: ["images/lightbox-kpop-demon-hunters.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-thriller", name: "Thriller LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Multi-color 3D-printed LED lightbox with a zombie-style \"Thriller\" design in green, red, yellow and black. Backlit LEDs give it an eerie glow. Made to order — ask about your own design.",
+    images: ["images/lightbox-thriller-lit.jpg", "images/lightbox-thriller-off.jpg"],
+    featured: false, options: false, stock: null },
 ];
