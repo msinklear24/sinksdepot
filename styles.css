@@ -324,3 +324,6 @@ body {
 .same-name input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; }
 .clip-preview { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 20px; }
 #clip-preview { padding: 9px 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .15); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.swatch input:disabled { cursor: not-allowed; }
+.swatch input:disabled + span { opacity: .3; cursor: not-allowed; }
+.swatch:has(input:disabled)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--ink); transform: rotate(-45deg); pointer-events: none; }

@@ -646,13 +646,19 @@
         const box = $("#clip-preview");
         if (!box) return;
         const clip = clipColor(p, form.clip.value), text = clipColor(p, form.text.value);
-        const same = clip.id === text.id;
+        // The color used for one can't be picked for the other, or the name wouldn't show when printed
+        const block = (k, id, why) => form.querySelectorAll(`[name="${k}"]`).forEach((r) => {
+          r.disabled = r.value === id;
+          r.parentElement.title = clipColor(p, r.value).label + (r.disabled ? ` (${why})` : "");
+        });
+        block("clip", text.id, "already your text color");
+        block("text", clip.id, "already your clip color");
         $("#clip-name").textContent = clip.label;
         $("#text-name").textContent = text.label;
         box.textContent = (typed.find((n) => n && n.trim()) || "BPC-157").trim();
         box.style.background = clip.hex;
         box.style.color = text.hex;
-        $("#clip-note").textContent = same ? "Pick two different colors so the name shows." : "Color preview. Printed shades can vary a little.";
+        $("#clip-note").textContent = "Color preview. Clip and text can't be the same color.";
       };
       drawNames();
       drawClip();
