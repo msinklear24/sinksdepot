@@ -248,4 +248,8 @@ window.PRODUCTS = [
     description: "Multi-color 3D-printed LED lightbox with a zombie-style \"Thriller\" design in green, red, yellow and black. Backlit LEDs give it an eerie glow. Made to order — ask about your own design.",
     images: ["images/lightbox-thriller-lit.jpg", "images/lightbox-thriller-off.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-think", name: "\"THINK!\" LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "The first LED lightbox we ever made. Multi-color 3D-printed \"THINK!\" meme design in red, white and black, with a holographic finish that sparkles when the light is off. Bright white LEDs light it up from behind. Made to order — ask about your own design.",
+    images: ["images/lightbox-think-lit.jpg", "images/lightbox-think-off.jpg"],
+    featured: false, options: false, stock: null },
 ];
