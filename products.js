@@ -196,7 +196,7 @@ window.PRODUCTS = [
     images: ["images/p18-majin-vegeta-top.jpg", "images/p18-majin-vegeta-angle.jpg", "images/p18-majin-vegeta-inside.jpg"],
     featured: false, options: CASE_OPTIONS, stock: null },
   { id: "tpu-vial-caps", name: "TPU Vial Caps", number: "", price: 5, category: "Vial Caps",
-    description: "Flexible TPU vial caps, printed in-house. Pick one color or mix and match. Blue, orange, red, white, translucent, green, gray and black are all ready to ship. Sold in packs of 10, 20, 50 or 100.",
+    description: "Flexible TPU vial caps, printed in-house. Pick one color or mix and match. New: Pink Glitter! Blue, orange, red, white, translucent, green, gray, black and pink glitter are all ready to ship. Sold in packs of 10, 20, 50 or 100.",
     packs: [
       { id: "10", label: "10 pack", price: 5 },
       { id: "20", label: "20 pack", price: 10 },
@@ -204,6 +204,7 @@ window.PRODUCTS = [
       { id: "100", label: "100 pack", price: 35 },
     ],
     colors: [
+      { id: "tpu-pink-glitter", label: "Pink Glitter", hex: "#e0338f", image: "images/tpu-vial-caps-pink-glitter.jpg" },
       { id: "tpu-blue", label: "Blue", hex: "#1f5fd6", image: "images/tpu-vial-caps-blue.jpg" },
       { id: "tpu-orange", label: "Orange", hex: "#f0703a", image: "images/tpu-vial-caps-orange.jpg" },
       { id: "tpu-red", label: "Red", hex: "#cc1450", image: "images/tpu-vial-caps-red.jpg" },
@@ -216,7 +217,7 @@ window.PRODUCTS = [
     ],
     mixAndMatch: true, // adds a "Mix & match" option to split a pack across colors
     mixImage: "images/tpu-vial-caps-mixed.jpg", // shown when "Mix & match" is picked
-    images: ["images/tpu-vial-caps-mixed.jpg", "images/tpu-vial-caps-blue.jpg", "images/tpu-vial-caps-orange.jpg", "images/tpu-vial-caps-red.jpg", "images/tpu-vial-caps-white.jpg", "images/tpu-vial-caps-translucent.jpg", "images/tpu-vial-caps-green.jpg", "images/tpu-vial-caps-gray.jpg", "images/tpu-vial-caps-black.jpg"],
+    images: ["images/tpu-vial-caps-mixed.jpg", "images/tpu-vial-caps-pink-glitter.jpg", "images/tpu-vial-caps-blue.jpg", "images/tpu-vial-caps-orange.jpg", "images/tpu-vial-caps-red.jpg", "images/tpu-vial-caps-white.jpg", "images/tpu-vial-caps-translucent.jpg", "images/tpu-vial-caps-green.jpg", "images/tpu-vial-caps-gray.jpg", "images/tpu-vial-caps-black.jpg"],
     readyToShip: true,
     featured: true, options: true, stock: null },
   { id: "vial-caps", name: "Vial Caps", number: "", price: null, category: "Vial Caps",
