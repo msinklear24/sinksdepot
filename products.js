@@ -257,4 +257,8 @@ window.PRODUCTS = [
     description: "Personalized St. Louis Cardinals-style name lightbox with two birds on a bat, 3D-printed in red, navy, yellow and white. Backlit LEDs make the name and outline glow. Made to order — send us your name.",
     images: ["images/lightbox-clay-cardinals-lit.jpg", "images/lightbox-clay-cardinals-off.jpg"],
     featured: false, options: false, stock: null },
+  { id: "lightbox-pep-up", name: "Pep Up Peptides LED Lightbox", number: "", price: null, category: "LED Lightboxes",
+    description: "Custom business logo lightbox made for Pep Up Peptides, 3D-printed in blue, pink, green, yellow, orange, white and black. Backlit LEDs light up the whole logo. Made to order — send us your logo.",
+    images: ["images/lightbox-pep-up-lit.jpg", "images/lightbox-pep-up-off.jpg"],
+    featured: false, options: false, stock: null },
 ];
