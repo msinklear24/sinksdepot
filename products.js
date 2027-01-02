@@ -119,6 +119,11 @@ window.PRODUCTS = [
     description: "Solid case with a hundred-vial insert. No lid artwork. Pick your color.",
     images: ["images/box-100-vial.jpg".replace("box-","box-")],
     featured: false, options: true, stock: null },
+  { id: "stackable-100-plain", name: "Stackable 100-Vial Box", number: "", price: 50, category: "Standard Boxes",
+    description: "Two-level latching case for 100 3mL vials: 50 in the base and 50 more in a lift-out tray with a center finger grip. Shown in sparkly pink with hot pink latches and trays. No lid artwork. Pick your color. Vials not included.",
+    images: ["images/stackable-100-open.jpg", "images/stackable-100-tray.jpg"],
+    colors: colorsStartingWith("pink"),
+    featured: false, options: true, stock: null },
   { id: "bac-water-25", name: "25 Count Bac Water Case", number: "", price: 40, category: "Standard Boxes",
     description: "Latching case with a 25-slot insert for 30 mL bac water bottles. No lid artwork. Pick your color. Bottles not included.",
     colors: [
