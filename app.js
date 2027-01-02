@@ -34,8 +34,14 @@
     const pick = (k) => (clipColor(p, l[k]) || clipColor(p, p.clipDefaults[k])).label;
     return `${pick("clip")} clip, ${pick("text")} text`;
   };
+  // Standard boxes take two colors: one for the lid and base, one for the insert and latches.
+  // A product can rename the second one with accentParts (e.g. a case with no separate insert).
+  const twoTone = (p) => Boolean(p && p.category === "Standard Boxes" && p.options);
+  const accentParts = (p) => p.accentParts || "Insert & latches";
   const lineColorLabel = (l) => {
     if (l.color === "mix") return `Mix: ${mixText(l.mix)}`;
+    const box = byId(l.id);
+    if (twoTone(box) && l.color && l.accent) return `Lid & base: ${colorById(l.color)?.label || l.color}, ${accentParts(box)}: ${colorById(l.accent)?.label || l.accent}`;
     const c = l.color ? colorById(l.color) : null;
     return c ? c.label + (c.madeToOrder ? " (made to order)" : "") : "";
   };
@@ -95,7 +101,7 @@
   }
 
   function addToCart(line) {
-    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : "", ...(line.names ? [JSON.stringify(line.names)] : []), ...(line.clip ? [line.clip, line.text] : [])].join("|");
+    const key = [line.id, line.color || "", line.material || "", line.pack || "", line.mix ? JSON.stringify(line.mix) : "", ...(line.names ? [JSON.stringify(line.names)] : []), ...(line.clip ? [line.clip, line.text] : []), ...(line.accent ? [line.accent] : [])].join("|");
     const p = byId(line.id);
     const existing = cart.find((l) => l.key === key);
     const max = p.stock ?? 99;
@@ -226,7 +232,7 @@
     const out = p.stock === 0;
     const colorOpts = p.options && !quoteOnly ? `
       <fieldset class="option-group">
-        <legend>Color: <span id="color-name">${esc(colorsFor(p)[0].label)}</span></legend>
+        <legend>${twoTone(p) ? "Lid &amp; base" : "Color"}: <span id="color-name">${esc(colorsFor(p)[0].label)}</span></legend>
         <div class="swatches">
           ${colorsFor(p).map((c, i) => `
             <label class="swatch${c.madeToOrder ? " mto" : ""}" title="${esc(c.label)}${c.madeToOrder ? " (made to order)" : ""}">
@@ -252,6 +258,16 @@
           </div>
         </div>` : ""}
       </fieldset>
+      ${twoTone(p) ? `<fieldset class="option-group">
+        <legend>${esc(accentParts(p))}: <span id="accent-name">${esc(colorsFor(p)[0].label)}</span></legend>
+        <div class="swatches">
+          ${colorsFor(p).map((c, i) => `
+            <label class="swatch" title="${esc(c.label)}">
+              <input type="radio" name="accent" value="${esc(c.id)}" ${i === 0 ? "checked" : ""} aria-label="${esc(accentParts(p))}: ${esc(c.label)}" />
+              <span style="background:${esc(c.hex)}"></span>
+            </label>`).join("")}
+        </div>
+      </fieldset>` : ""}
       ${S.materials.length ? `<fieldset class="option-group">
         <legend>Material</legend>
         <div class="pills">
@@ -407,7 +423,7 @@
         </form>
         <aside class="summary">
           <h3>Your order</h3>
-          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}${l.names ? `<br><small class="muted">${esc([clipText(l), namesText(l)].filter(Boolean).join(" · "))}</small>` : ""}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
+          ${cart.map((l) => { const p = byId(l.id); return p ? `<div class="mini-item"><span>${esc(p.name)}${hasPacks(p) ? ` (${esc(packById(p, l.pack).label)})` : ""} × ${l.qty}${l.names || l.accent ? `<br><small class="muted">${esc([l.accent ? lineColorLabel(l) : "", clipText(l), namesText(l)].filter(Boolean).join(" · "))}</small>` : ""}</span><span>${money(unitPrice(l) * l.qty)}</span></div>` : ""; }).join("")}
           <div class="mini-item"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
           <div class="mini-item total"><span>Total</span><span>${money(sub + ship)}</span></div>
         </aside>
@@ -662,7 +678,14 @@
       };
       drawNames();
       drawClip();
-      const refresh = () => {
+      // The second color matches the box until the customer picks their own.
+      let accentPicked = false;
+      const refresh = (e) => {
+        if (form.accent) {
+          if (e?.target?.name === "accent") accentPicked = true;
+          if (!accentPicked) form.accent.value = form.color.value;
+          $("#accent-name").textContent = colorById(form.accent.value).label;
+        }
         form.querySelectorAll("[data-name]").forEach((i) => { typed[i.dataset.name] = i.value; });
         drawNames();
         drawClip();
@@ -726,6 +749,7 @@
           names,
           clip: p.clipColors ? form.clip.value : undefined,
           text: p.clipColors ? form.text.value : undefined,
+          accent: form.accent ? form.accent.value : undefined,
           mix: isMix ? readMix().mix : undefined,
           color: p.options && form.color ? form.color.value : "",
           material: p.options && form.material ? form.material.value : "",
