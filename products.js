@@ -45,6 +45,10 @@ window.PRODUCTS = [
     nameOnLabel: { max: 12 }, // customer types a name for each clip in the pack (max = characters per name)
     images: ["images/syringe-label-clips.jpg"],
     featured: false, options: false, stock: null },
+  { id: "stackable-100", name: "Stackable 100ct Case", number: "", price: null, category: "Custom Cases",
+    description: "Two-level latching case for 100 3mL vials: 50 in the base and 50 more in a lift-out tray with a center finger grip. Shown in sparkly pink with hot pink latches and trays, and a raised, layered Peppi Nerds logo on the lid. Available with your logo or a plain lid. Vials not included.",
+    images: ["images/stackable-100-closed.jpg", "images/stackable-100-open.jpg", "images/stackable-100-tray.jpg"],
+    featured: false, options: false, stock: null },
   { id: "psa-slabs-10", name: "PSA Graded Slabs 10ct Case", number: "", price: null, category: "Custom Cases",
     description: "We don't just do peptide cases. This one holds 10 PSA graded card slabs, each in its own slot, with red latches and custom Life Wide Open art on the lid. Slabs not included.",
     images: ["images/psa-slabs-10-closed.jpg", "images/psa-slabs-10-open.jpg"],
